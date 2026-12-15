@@ -778,12 +778,12 @@ function draftWaitingFollowUp(task){
  if(!email)return waitEditor(task);
  const reference=taskReferences(task)[0];
  const request=task.waitingFor||task.nextAction||task.title;
- const existing=state.drafts.find(draft=>draft.emailId===email.id);
+ const existing=state.drafts.find(draft=>draft.emailId===email.id&&draft.followUpTaskId===task.id);
  draftReply(email.id,existing,`Hi,
 
 Following up on ${request}${reference?' for '+reference:''}. Could you share an update when you have a chance?
 
-Thank you.`);
+Thank you.`,{followUpTaskId:task.id});
 }
 function waitEditor(task){
  if(task.status==='Completed')return;
@@ -961,7 +961,7 @@ function todayHTML(){
   <div><strong>${esc(taskHeading(task))}</strong><small>${esc([taskCustomer(task),task.owner,task.status==='Waiting'?task.waitingOn:'',task.status==='Waiting'?task.waitingFor:'',reason(task)].filter(Boolean).join(' · '))}</small></div>
   <div class="actions">${actions?actions(task):`<button data-today-assign="${esc(task.id)}">Assign</button><button data-today-snooze="${esc(task.id)}">Snooze</button><button data-today-done="${esc(task.id)}">Done</button>`}</div>
  </article>`).join('')||'<p class="muted">Nothing in this queue.</p>';
- const replies=list.filter(t=>pendingReply(t,threads));
+ const replies=state.tasks.filter(t=>pendingReply(t,threads));
  const followups=list.filter(t=>t.followUp&&+new Date(t.followUp)<=now&&!(t.status==='Waiting'&&replies.includes(t)))
   .sort((a,b)=>dueTime(a.followUp)-dueTime(b.followUp));
  const due=list.filter(t=>deadline(t)&&dueTime(deadline(t))<=now+86400000).sort((a,b)=>dueTime(deadline(a))-dueTime(deadline(b)));
@@ -974,7 +974,7 @@ function todayHTML(){
    if(!affected.has(item))affected.set(item,label+' '+fmt(date)+' · after cutoff '+fmt(task.cutoff));
   }
  }
- const waiting=list.filter(t=>t.status==='Waiting'&&!replies.includes(t)&&!followups.includes(t));
+ const waiting=list.filter(t=>t.status==='Waiting'&&t.followUp&&!replies.includes(t)&&!followups.includes(t));
  const unowned=list.filter(t=>!t.owner||t.owner==='Unassigned');
  const noFollow=list.filter(t=>t.status==='Waiting'&&!t.followUp);
  const unplanned=list.filter(t=>t.status!=='Waiting'&&!deadline(t)&&!t.followUp);
@@ -1047,7 +1047,7 @@ function emailRecipient(email){
 function draftReply(emailId,draft,prefill,config={}){
  const email=state.emails.find(item=>item.id===emailId);
  const taskUpdateId=draft?.taskUpdateId||config.taskUpdateId;
- if(email?.connectionId&&cloud.workspace)return connectedReply(email,draft,prefill,taskUpdateId);
+ if(email?.connectionId&&cloud.workspace)return connectedReply(email,draft,prefill,taskUpdateId,draft?.followUpTaskId||config.followUpTaskId);
  const subject=draft?.subject||(email?(/^re:/i.test(email.subject)?email.subject:'Re: '+email.subject):config.subject);
  openDialog(taskUpdateId?'Review customer update':email?'Draft a reply':'Compose email',
   `<form id="reply-form" class="form-grid"><label class="field full">To<input name="to" type="email" required value="${esc(draft?.to||emailRecipient(email))}"></label><label class="field full">Subject<input name="subject" required value="${esc(subject)}"></label><label class="field full">Message<textarea name="body" rows="10" required>${esc(draft?.body??prefill)}</textarea></label></form>`,
@@ -1523,11 +1523,11 @@ function disconnectMailbox(connection){
  openDialog('Disconnect mailbox','<p>Stop Inboxy from syncing or sending through this account. Previously imported messages and task references stay in this workspace. You can also revoke Inboxy in your email provider’s account settings.</p>','<button id="mail-keep">Cancel</button><button class="danger" id="mail-remove">Disconnect</button>');
  $('#mail-keep').onclick=()=>$('#detail').close();$('#mail-remove').onclick=async e=>{e.target.disabled=true;try{await mailAction('disconnect',{connection});mailboxCursors.delete(connection);mailboxStatusCache=null;$('#detail').close();renderMailPanel();toast('Mailbox disconnected');}catch(err){toast(err.message);e.target.disabled=false;}};
 }
-async function connectedReply(email,draft,prefill,taskUpdateId){
+async function connectedReply(email,draft,prefill,taskUpdateId,followUpTaskId){
  const recipient=emailRecipient(email);
  openDialog(taskUpdateId?'Review customer update':'Reply by email',`<p class="notice">This will send a real email from the connected mailbox. Review the recipient and message before sending.</p><form id="connected-reply" class="form-grid"><label class="field full">To<input name="to" type="email" required value="${esc(draft?.to||recipient)}"></label><label class="field full">Subject<input name="subject" required value="${esc(draft?.subject||(/^re:/i.test(email.subject)?email.subject:'Re: '+email.subject))}"></label><label class="field full">Message<textarea name="body" required maxlength="50000" style="min-height:180px">${esc(draft?.body??prefill)}</textarea></label></form>`,'<button id="keep-reply-draft">Save draft</button><button class="primary" type="submit" form="connected-reply">'+(taskUpdateId?'Send update':'Send reply')+'</button>');
- $('#keep-reply-draft').onclick=()=>{const f=Object.fromEntries(new FormData($('#connected-reply')));if(draft)Object.assign(draft,f,{date:new Date().toISOString()});else state.drafts.unshift({...f,id:uid(),emailId:email.id,taskUpdateId,date:new Date().toISOString()});save();$('#detail').close();toast('Reply draft saved — not sent');};
- $('#connected-reply').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const buttons=$('#detail').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{await mailAction('reply',{connection:email.connectionId,email:email.id,...f});if(draft)state.drafts=state.drafts.filter(d=>d.id!==draft.id);const task=state.tasks.find(item=>item.id===taskUpdateId);if(task)activity(task,'Customer update emailed');if(draft||task)save();$('#detail').close();render();toast(taskUpdateId?'Customer update sent':'Reply sent');}catch(err){toast('Reply not confirmed: '+err.message+'. Check your Sent folder before trying again.');buttons.forEach(b=>b.disabled=false);}};
+ $('#keep-reply-draft').onclick=()=>{const f=Object.fromEntries(new FormData($('#connected-reply')));if(draft)Object.assign(draft,f,{date:new Date().toISOString()});else state.drafts.unshift({...f,id:uid(),emailId:email.id,taskUpdateId,followUpTaskId,date:new Date().toISOString()});save();$('#detail').close();toast('Reply draft saved — not sent');};
+ $('#connected-reply').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const buttons=$('#detail').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{await mailAction('reply',{connection:email.connectionId,email:email.id,...f});if(draft)state.drafts=state.drafts.filter(d=>d.id!==draft.id);const task=state.tasks.find(item=>item.id===taskUpdateId);if(task)activity(task,'Customer update emailed');const waitingTask=state.tasks.find(item=>item.id===followUpTaskId&&item.status==='Waiting');if(waitingTask){waitingTask.followUp=reminderValue('business');activity(waitingTask,'Follow-up emailed · next check '+fmt(waitingTask.followUp));}if(draft||task||waitingTask)save();$('#detail').close();render();toast(waitingTask?'Follow-up sent · next business day check scheduled':taskUpdateId?'Customer update sent':'Reply sent');}catch(err){toast('Reply not confirmed: '+err.message+'. Check your Sent folder before trying again.');buttons.forEach(b=>b.disabled=false);}};
 }
 
 function myOwner(){
