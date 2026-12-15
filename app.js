@@ -954,7 +954,7 @@ function bindInbox(){
 }
 function todayHTML(){
  const now=Date.now(),threads=conversations();
- const list=state.tasks.filter(t=>t.status!=='Completed'&&(isBoardTask(t)||t.status==='Waiting'));
+ const list=state.tasks.filter(t=>t.status!=='Completed'&&(isBoardTask(t)||t.status==='Waiting'||t.due||t.cutoff||t.followUp));
  const rows=(tasks,reason,actions)=>tasks.map(task=>`<article class="today-row" data-task="${esc(task.id)}" tabindex="0">
   <div><strong>${esc(taskHeading(task))}</strong><small>${esc([taskCustomer(task),task.owner,task.status==='Waiting'?task.waitingOn:'',task.status==='Waiting'?task.waitingFor:'',reason(task)].filter(Boolean).join(' · '))}</small></div>
   <div class="actions">${actions?actions(task):`<button data-today-assign="${esc(task.id)}">Assign</button><button data-today-snooze="${esc(task.id)}">Snooze</button><button data-today-done="${esc(task.id)}">Done</button>`}</div>
@@ -973,16 +973,29 @@ function todayHTML(){
   }
  }
  const waiting=list.filter(t=>t.status==='Waiting'&&!replies.includes(t)&&!followups.includes(t));
- return `<div class="today-grid">
+ const unowned=list.filter(t=>!t.owner||t.owner==='Unassigned');
+ const noFollow=list.filter(t=>t.status==='Waiting'&&!t.followUp);
+ const unplanned=list.filter(t=>t.status!=='Waiting'&&!deadline(t)&&!t.followUp);
+ const overdue=due.filter(t=>dueTime(deadline(t))<=now);
+ const upcoming=due.filter(t=>!overdue.includes(t));
+ const blocked=list.filter(t=>blockedBy(t,state.tasks).length);
+ const inbox=inboxCount();
+ return `<div class="control-summary"><div><small>Unprocessed email</small><strong>${inbox}</strong><button id="today-open-inbox">Process inbox →</button></div><div><small>Overdue</small><strong>${overdue.length}</strong></div><div><small>Follow-ups due</small><strong>${followups.length}</strong></div><div><small>New replies</small><strong>${replies.length}</strong></div></div><div class="today-grid">
+  <section class="panel"><h2>Overdue <small>${overdue.length}</small></h2>${rows(overdue,t=>fmt(deadline(t)))}</section>
+  <section class="panel"><h2>Waiting without reminder <small>${noFollow.length}</small></h2>${rows(noFollow,()=> 'Follow-up required',t=>waitingActions(t,threads))}</section>
+  <section class="panel"><h2>Unassigned work <small>${unowned.length}</small></h2>${rows(unowned,()=> 'No responsible person',t=>`<button data-today-assign="${esc(t.id)}">Assign</button>`)}</section>
+  <section class="panel"><h2>Unscheduled work <small>${unplanned.length}</small></h2>${rows(unplanned,()=> 'No deadline or reminder',t=>`<button data-row-dates="${esc(t.id)}" data-date-kind="deadline">Set date</button><button data-today-snooze="${esc(t.id)}">Review tomorrow</button>`)}</section>
+  <section class="panel"><h2>Blocked work <small>${blocked.length}</small></h2>${rows(blocked,()=> 'Dependency pending',t=>`<button data-today-assign="${esc(t.id)}">Review task</button>`)}</section>
   ${cutoffReviews.length?`<section class="panel"><h2>Cutoff changes <small>${cutoffReviews.length}</small></h2>${cutoffReviews.map(review=>`<div class="today-row"><div><strong>${esc(review.email.subject)}</strong><small>${esc(review.targets.length===1?taskHeading(review.targets[0]):'Task match needs review')}</small></div>${cutoffReviewButton(review)}</div>`).join('')}</section>`:''}
   ${affected.size?`<section class="panel"><h2>Dates to review <small>${affected.size}</small></h2>${rows([...affected.keys()],task=>affected.get(task),task=>`<button data-row-dates="${esc(task.id)}" data-date-kind="deadline">Review dates</button>`)}</section>`:''}
   <section class="panel"><h2>New replies <small>${replies.length}</small></h2>${rows(replies,t=>pendingReply(t,threads).subject,t=>`<button data-source-email="${esc(pendingReply(t,threads).id)}">Open reply</button>`)}</section>
   <section class="panel"><h2>Follow up <small>${followups.length}</small></h2>${rows(followups,t=>fmt(t.followUp),t=>t.status==='Waiting'?waitingActions(t,threads):`<button data-today-snooze="${esc(t.id)}">Snooze</button>`)}</section>
-  <section class="panel"><h2>Due in 24 hours or overdue <small>${due.length}</small></h2>${rows(due,t=>fmt(deadline(t)))}</section>
+  <section class="panel"><h2>Due in next 24 hours <small>${upcoming.length}</small></h2>${rows(upcoming,t=>fmt(deadline(t)))}</section>
   <section class="panel"><h2>Waiting <small>${waiting.length}</small></h2>${rows(waiting,t=>t.followUp?fmt(t.followUp):'No follow-up set',t=>waitingActions(t,threads))}</section>
  </div>`;
 }
 function bindToday(){
+ $('#today-open-inbox')?.addEventListener('click',()=>{page='inbox';inboxFilter='Inbox';mailReading=false;mailQuery='';render();});
  bindWaitingActions($('#app'));
  document.querySelectorAll('.today-grid [data-source-email]').forEach(button=>button.onclick=()=>openInboxMessage(button.dataset.sourceEmail));
  bindCutoffReviews($('#app'),conversations());
