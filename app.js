@@ -839,13 +839,13 @@ function inboxHTML(){
   if(inboxFilter==='Linked'&&!thread.taskIds.length)return false;
   return !query||thread.messages.some(m=>[m.from,m.subject,m.body].join(' ').toLowerCase().includes(query));
  });
- const thread=mailReading?conversations().find(item=>item.messages.some(m=>m.id===selectedEmail)):null;
+ const thread=mailReading?threads.find(item=>item.messages.some(m=>m.id===selectedEmail)):null;
  const e=thread?.latest;
  const tasks=state.tasks.filter(t=>thread?.taskIds.includes(t.id));
  const reviewTasks=thread?emailUpdateCandidates(thread):[];
  const cutoff=thread?cutoffCase(thread):null;
  const match=thread&&inboxFilter!=='Trash'&&!thread.taskIds.length?suggestedMailTask(thread):null;
- const toolbar=`<div class="inbox-toolbar"><button id="mail-compose" class="primary">＋ Compose</button>
+ const toolbar=`<div class="inbox-toolbar"><button id="mail-compose" class="primary">＋ Compose</button><button id="inbox-sync" type="button">Sync</button>
   <input type="search" id="mail-search" aria-label="Search email" placeholder="Search email" value="${esc(mailQuery)}">
   <select id="mail-folder" aria-label="Mailbox folder">${options(['Inbox','All mail','Linked','Archived','Trash'],inboxFilter)}</select><button id="mail-select-mode" aria-pressed="${mailSelecting}">${mailSelecting?'Cancel':'Select'}</button>
   <span id="inbox-sync-state" class="muted" role="status"></span><small class="mail-shortcuts">J/K Navigate · T Task · R Reply · A Archive · / Search</small>
@@ -898,16 +898,17 @@ function bindInbox(){
  const thread=conversations().find(item=>item.latest.id===$('[data-reader]')?.dataset.reader);
  const e=thread?.latest;
  if(thread)bindCutoffReviews($('#app'),[thread]);
+ const canLeave=()=>{const form=$('#inline-capture');return !captureEmailId||!form||confirm('Discard the unfinished task entry?');};
  if(search)search.oninput=()=>{
-  mailQuery=search.value;render();$('#mail-search').focus();
+  if(!canLeave()){search.value=mailQuery;return;}const position=search.selectionStart;mailQuery=search.value;render();const next=$('#mail-search');next.focus();try{next.setSelectionRange(position,position);}catch{}
  };
- $('#mail-folder')?.addEventListener('change',event=>{inboxFilter=event.target.value;selectedThreads.clear();mailReading=false;captureEmailId='';mailActionDraft=null;render();});
+ $('#mail-folder')?.addEventListener('change',event=>{if(!canLeave()){event.target.value=inboxFilter;return;}inboxFilter=event.target.value;selectedThreads.clear();mailReading=false;captureEmailId='';mailActionDraft=null;render();});
  $('#mail-select-mode')?.addEventListener('click',()=>{mailSelecting=!mailSelecting;selectedThreads.clear();render();});
- $('#mail-back')?.addEventListener('click',()=>{mailReading=false;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:mailListScroll,behavior:'instant'});});
- document.querySelectorAll('[data-email]').forEach(button=>button.onclick=()=>{mailListScroll=window.scrollY;selectedEmail=button.dataset.email;mailReading=true;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:0,behavior:'instant'});});
+ $('#mail-back')?.addEventListener('click',()=>{if(!canLeave())return;mailReading=false;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:mailListScroll,behavior:'instant'});});
+ document.querySelectorAll('[data-email]').forEach(button=>button.onclick=()=>{if(!canLeave())return;mailListScroll=window.scrollY;selectedEmail=button.dataset.email;mailReading=true;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:0,behavior:'instant'});});
  document.querySelectorAll('[data-quick-task]').forEach(button=>button.onclick=()=>{
   const message=state.emails.find(item=>item.id===button.dataset.quickTask);
-  if(!message)return;
+  if(!message||!canLeave())return;
   mailListScroll=window.scrollY;selectedEmail=message.id;mailReading=true;selectedThreads.clear();
   startEmailTask(message,undefined,undefined,true);
  });
