@@ -99,8 +99,8 @@ function taskReferences(task){
 }
 function reminderValue(preset,now=new Date()){
  const date=new Date(now);
- if(preset==='hour')date.setTime(date.getTime()+3600000);
- else{date.setDate(date.getDate()+1);date.setHours(9,0,0,0);}
+ if(preset==='hour'||preset==='three-hours')date.setTime(date.getTime()+(preset==='hour'?1:3)*3600000);
+ else{date.setDate(date.getDate()+1);if(preset==='business')while([0,6].includes(date.getDay()))date.setDate(date.getDate()+1);date.setHours(9,0,0,0);}
  const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);
  return local.toISOString().slice(0,16);
 }
@@ -758,7 +758,7 @@ function waitThreads(task,threads){
 }
 function pendingReply(task,threads){
  const sources=waitThreads(task,threads);
- const since=Math.max(+new Date(task.mailReviewedAt||0),+new Date(task.waitingSince||task.activity.at(-1)?.date||0));
+ const since=Math.max(+new Date(task.mailReviewedAt||0)||0,+new Date(task.status==='Waiting'?task.waitingSince||task.createdAt||0:task.createdAt||0)||0);
  return sources.flatMap(thread=>thread.messages).filter(message=>!message.deletedAt&&
   emailAddress(message.from)!==cloud.user?.email?.toLowerCase()&&+new Date(message.date)>since)
   .sort((a,b)=>+new Date(b.date)-+new Date(a.date))[0]||null;
@@ -793,10 +793,12 @@ function waitEditor(task){
   <p class="muted full">Task owner · ${esc(task.owner)}</p>
   <label class="field">Who are you waiting on?<input name="contact" maxlength="120" required placeholder="Broker or email address" value="${esc(task.waitingOn)}"></label>
   <label class="field">What do you need?<input name="request" maxlength="180" required placeholder="Cargo release confirmation" value="${esc(task.waitingFor)}"></label>
-  <label class="field full">Follow up at<input name="followUp" type="datetime-local" required value="${esc(task.followUp)}"></label>
+  <label class="field full">Follow up at<input name="followUp" type="datetime-local" required value="${esc(task.followUp||reminderValue('business'))}"></label>
+  <div class="actions full wait-presets"><button type="button" data-wait-preset="hour">1 hour</button><button type="button" data-wait-preset="three-hours">3 hours</button><button type="button" data-wait-preset="tomorrow">Tomorrow</button><button type="button" data-wait-preset="business">Next business day</button></div>
   ${threads.length?`<label class="field full">Conversation<select name="thread"><option value="">Any linked conversation</option>${threads.map(thread=>`<option value="${esc(thread.key)}" ${chosen===thread.key?'selected':''}>${esc(thread.latest.subject)}</option>`).join('')}</select></label>`:'<p class="muted full">Link an email from the task to draft a reply in its conversation.</p>'}
  </form>`,'<button id="cancel-waiting">Back</button><button class="primary" type="submit" form="waiting-form">Save wait</button>');
  const form=$('#waiting-form');
+ form.querySelectorAll('[data-wait-preset]').forEach(button=>button.onclick=()=>{form.elements.followUp.value=reminderValue(button.dataset.waitPreset);});
  $('#cancel-waiting').onclick=()=>taskDetail(task.id);
  form.onsubmit=event=>{
   event.preventDefault();
@@ -988,13 +990,14 @@ function todayHTML(){
   <section class="panel"><h2>Blocked work <small>${blocked.length}</small></h2>${rows(blocked,()=> 'Dependency pending',t=>`<button data-today-assign="${esc(t.id)}">Review task</button>`)}</section>
   ${cutoffReviews.length?`<section class="panel"><h2>Cutoff changes <small>${cutoffReviews.length}</small></h2>${cutoffReviews.map(review=>`<div class="today-row"><div><strong>${esc(review.email.subject)}</strong><small>${esc(review.targets.length===1?taskHeading(review.targets[0]):'Task match needs review')}</small></div>${cutoffReviewButton(review)}</div>`).join('')}</section>`:''}
   ${affected.size?`<section class="panel"><h2>Dates to review <small>${affected.size}</small></h2>${rows([...affected.keys()],task=>affected.get(task),task=>`<button data-row-dates="${esc(task.id)}" data-date-kind="deadline">Review dates</button>`)}</section>`:''}
-  <section class="panel"><h2>New replies <small>${replies.length}</small></h2>${rows(replies,t=>pendingReply(t,threads).subject,t=>`<button data-source-email="${esc(pendingReply(t,threads).id)}">Open reply</button>`)}</section>
+  <section class="panel"><h2>New replies <small>${replies.length}</small></h2>${rows(replies,t=>pendingReply(t,threads).subject,t=>`<button data-source-email="${esc(pendingReply(t,threads).id)}">Open reply</button><button data-review-reply-task="${esc(t.id)}">Review task</button>`)}</section>
   <section class="panel"><h2>Follow up <small>${followups.length}</small></h2>${rows(followups,t=>fmt(t.followUp),t=>t.status==='Waiting'?waitingActions(t,threads):`<button data-today-snooze="${esc(t.id)}">Snooze</button>`)}</section>
   <section class="panel"><h2>Due in next 24 hours <small>${upcoming.length}</small></h2>${rows(upcoming,t=>fmt(deadline(t)))}</section>
   <section class="panel"><h2>Waiting <small>${waiting.length}</small></h2>${rows(waiting,t=>t.followUp?fmt(t.followUp):'No follow-up set',t=>waitingActions(t,threads))}</section>
  </div>`;
 }
 function bindToday(){
+ document.querySelectorAll('[data-review-reply-task]').forEach(button=>button.onclick=()=>taskDetail(button.dataset.reviewReplyTask));
  $('#today-open-inbox')?.addEventListener('click',()=>{page='inbox';inboxFilter='Inbox';mailReading=false;mailQuery='';render();});
  bindWaitingActions($('#app'));
  document.querySelectorAll('.today-grid [data-source-email]').forEach(button=>button.onclick=()=>openInboxMessage(button.dataset.sourceEmail));
@@ -1003,8 +1006,8 @@ function bindToday(){
  document.querySelectorAll('[data-today-assign]').forEach(b=>b.onclick=()=>taskDetail(b.dataset.todayAssign,'owner'));
  document.querySelectorAll('[data-today-snooze]').forEach(b=>b.onclick=()=>{
   const task=state.tasks.find(t=>t.id===b.dataset.todaySnooze);
-  task.followUp=reminderValue('tomorrow');
-  activity(task,'Follow-up moved to tomorrow');save();render();toast('Follow-up tomorrow at 9 AM');
+  task.followUp=reminderValue('business');
+  activity(task,'Follow-up moved to next business day');save();render();toast('Follow-up '+fmt(task.followUp));
  });
  document.querySelectorAll('[data-today-done]').forEach(b=>b.onclick=()=>{
   const task=state.tasks.find(t=>t.id===b.dataset.todayDone);
@@ -1308,7 +1311,7 @@ function bindComposer(email){
   if(data.get('capturePriority')!=='Normal')task.priorityOverride=true;
   state.tasks.push(task);addWorkflowSteps(task,steps);
   if(email){
-   addMailLink(email,task.id);captureEmailId='';mailActionDraft=null;
+   addMailLink(email,task.id);task.mailReviewedAt=email.date||new Date().toISOString();captureEmailId='';mailActionDraft=null;
    if(inboxFilter==='Inbox')nextInboxMessage(mailKey(email));
    else if(draft?.returnToInbox)mailReading=false;
   }
