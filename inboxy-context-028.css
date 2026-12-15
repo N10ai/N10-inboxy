@@ -1,0 +1,12 @@
+html body .context-float{position:fixed;z-index:9999;width:220px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:6px;border:1px solid var(--ui-line,#ddd);border-radius:16px;background:var(--ui-raised,#fff);background:color-mix(in srgb,var(--ui-raised,#fff) 92%,transparent);color:var(--ui-text,#222);backdrop-filter:blur(24px) saturate(125%);box-shadow:0 12px 42px #0003,inset 0 1px 0 #ffffff12;animation:context-in .13s ease-out}
+html body .context-float button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;color:inherit;border-radius:9px;padding:10px;font:inherit;font-size:13px;cursor:pointer}
+html body .context-float button:is(:hover,:focus-visible){background:var(--ui-hover,#eee);outline:none}
+html body .context-float svg{width:17px;height:17px;flex:none}
+html body #app .context-trigger{border:0!important;background:transparent!important;color:var(--ui-text)!important;min-width:30px;min-height:30px;padding:3px 7px!important;font-size:20px!important;letter-spacing:1px;border-radius:9px!important}
+html body #app .context-trigger:is(:hover,[aria-expanded=true]){background:var(--ui-hover)!important}
+html body #detail{box-shadow:0 24px 90px #0004,inset 0 1px 0 #ffffff12!important;border-radius:22px!important}
+html body #detail::backdrop{background:#0005;backdrop-filter:blur(5px)}
+html body #app .operation-card{transition:box-shadow .15s,border-color .15s}
+html body #app .operation-card:hover{box-shadow:0 4px 20px #0001,inset 0 1px 0 #ffffff0a!important}
+@keyframes context-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body .context-float,html body #app .operation-card{animation:none;transition:none}}
