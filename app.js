@@ -1,5 +1,5 @@
 import {defaultTypes,priorities,taskLinks,deadline,dateOnly,dueTime,isActionable,mailSuggestions,suggestTaskType,relatedTaskIds,cutoffRevision,exactReferenceIn,taskReportCsv} from './planning.js?v=9';
-import {cloud,startCloud,saveCloud,refreshCloud,logout,accessPanel,mailAction} from './cloud.bundle.js?v=3';
+import {client,cloud,startCloud,saveCloud,refreshCloud,logout,accessPanel,mailAction} from './cloud.bundle.js?v=3';
 import {TEAMS as DEFAULT_TEAMS,STATUSES,USERS as DEFAULT_USERS,uid,seed,priority,blockedBy,descendants,completionIssue,customerSnapshot,parseEmail,moveTask,removeGroup,setTaskGroup} from './domain.js?v=8';
 const KEY='inboxy.workspace.v1';
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||seed();if(state.version!==1||!Array.isArray(state.tasks))throw Error();}catch{state=seed();}
@@ -1254,6 +1254,7 @@ function composerHTML(email){
  const member=USERS.includes(defaultMember)?defaultMember:'Unassigned';
  return `<form id="inline-capture" class="inline-capture" data-context="${esc(email?.id||'workspace')}" ${email||captureOpen?'':'hidden'}>
   <div class="capture-heading"><strong>${email?'Turn email into task':'New task'}</strong><small>${email?'Email and attachments stay linked':'Capture now, refine later'}</small></div>
+  ${email&&cloud.workspace?`<div class="ai-capture"><button type="button" id="analyze-email">✦ Analyze with AI</button><small>Shares this email text with OpenAI for suggestions.</small><div id="ai-capture-result" role="status"></div></div>`:''}
   <div class="capture-row">
    <input name="title" aria-label="New task title" maxlength="180" required placeholder="Shipment ref or task title" value="${esc((email?(mailActionDraft?.title||email.subject):'').slice(0,180))}">
    <label class="capture-group"><span>Group</span><select name="group" ${TEAMS.length?'':'disabled'}>${TEAMS.length?options(TEAMS,group):'<option>No groups</option>'}</select></label>
@@ -1289,6 +1290,23 @@ function bindComposer(email){
   if(returnToInbox)window.scrollTo({top:mailListScroll,behavior:'instant'});
   (email?document.querySelector(returnToInbox?'[data-quick-task]':'#email-task'):$('#new-task'))?.focus({preventScroll:true});
  });
+ const ai=form.querySelector('#analyze-email');
+ if(ai)ai.onclick=async()=>{
+  const target=form.querySelector('#ai-capture-result');ai.disabled=true;target.textContent='Analyzing email…';
+  try{
+   const {data,error}=await client.functions.invoke('inboxy-ai',{body:{action:'analyze',workspace:cloud.workspace.id,email:email.id}});
+   if(error||data?.error)throw Error(data?.error||error.message);
+   if(!form.isConnected)return;
+   target.innerHTML='<p>'+esc(data.summary)+'</p>'+data.actions.map((action,i)=>'<button type="button" data-ai-action="'+i+'">'+esc(action)+'</button>').join('')+'<p class="muted">'+esc([data.reference,data.deadlineText,...data.risks].filter(Boolean).join(' · '))+'</p>';
+   target.querySelectorAll('[data-ai-action]').forEach(b=>b.onclick=()=>{
+    form.elements.title.value=data.actions[+b.dataset.aiAction];
+    form.elements.capturePriority.value=data.priority;
+    if(!form.elements.description.value)form.elements.description.value=data.summary;
+    if(data.reference&&!form.elements.captureCustomerRef.value)form.elements.captureCustomerRef.value=data.reference;
+    toast('Suggestion applied · review before creating');
+   });
+  }catch(e){target.textContent='AI unavailable. Continue with manual capture.';}finally{ai.disabled=false;}
+ };
  bindWorkflow(form);
  bindCustomerPicker(form,()=>{});
  form.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();form.requestSubmit();}});
