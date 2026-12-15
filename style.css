@@ -1684,3 +1684,16 @@ body::before { background: none; }
  #app .operation-card .card-move select{min-height:32px}
  #app .operator-inbox.mail-index .mail-row{padding:8px}
 }
+
+/* Desktop mail reader keeps the queue in sight. */
+#app .mail-shortcuts{font-size:10px;color:#666;flex-basis:100%}
+#app .operator-inbox .mail-row.selected{background:#e8e8e8;box-shadow:inset 3px 0 #222}
+@media(min-width:1000px){
+ #app .operator-inbox.mail-reader{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);gap:10px;align-items:start;overflow:visible;background:transparent;border:0;box-shadow:none}
+ #app .mail-reader>.mail-list{position:sticky;top:80px;max-height:calc(100vh - 110px);overflow:auto;background:#fff;border:1px solid #ddd;border-radius:10px}
+ #app .mail-reader .mail-select-row{border:0;border-bottom:1px solid #ddd;border-radius:0}
+ #app .mail-reader .mail-row{padding:8px;gap:3px}
+ #app .mail-reader>.mail-body{min-width:0;background:#fff;border:1px solid #ddd;border-radius:10px}
+}
+@media(max-width:999px){#app .mail-reader>.mail-list{display:none}}
+@media(max-width:760px){#app .mail-shortcuts{display:none}}
