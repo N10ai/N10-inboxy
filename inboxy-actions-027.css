@@ -1,0 +1,21 @@
+html body #app .action-list{border-top:1px solid var(--ui-line);margin:12px 0 24px}
+html body #app .action-row{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px solid var(--ui-line);cursor:pointer;min-width:0}
+html body #app .action-row:hover{background:var(--ui-panel)}
+html body #app .action-row-copy{flex:1;min-width:0;display:grid;gap:4px}
+html body #app .action-row-copy strong{font-size:14px;font-weight:550;overflow-wrap:anywhere}
+html body #app .action-row-copy small,html body #app .action-row-copy span{font-size:12px;color:var(--ui-muted);overflow-wrap:anywhere}
+html body #app .action-row-controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+html body #app .action-row-controls button{font-size:12px;padding:5px 8px}
+html body #app .action-row-controls .overdue{color:var(--ui-danger)!important}
+html body #app .action-row-controls select{font-size:12px;min-height:30px;padding:4px 7px}
+html body #app .action-row svg{width:16px;height:16px}
+html body #app .task-bulk-tools summary{font-size:12px;color:var(--ui-muted);cursor:pointer;padding:8px 0}
+html body #app .operation-card{gap:5px!important;padding:12px!important}
+html body #app .operation-card .next-action{display:flex!important;align-items:center;gap:6px;white-space:normal;text-align:left;padding:5px 0!important}
+html body #app .operation-card .next-action span:first-child{font-size:10px;color:var(--ui-muted)}
+html body #app .operation-card .next-action strong{font-size:12px;font-weight:450;flex:1}
+html body #app .operation-card .card-move{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ui-muted)}
+html body #app .operation-card .card-signals:empty{display:none}
+html body #app .operation-card .card-bottom{border-top:1px solid var(--ui-line);padding-top:6px}
+html body #app .toolbar #extra-task-view{margin-right:auto;max-width:150px}
+@media(max-width:760px){html body #app .action-row{flex-wrap:wrap;gap:8px}html body #app .action-row-copy{flex-basis:70%}html body #app .action-row-controls{order:3;flex-basis:100%;padding-left:24px}}
