@@ -1,0 +1,12 @@
+html body #detail.task-dialog{width:min(600px,calc(100vw - 24px))!important}
+html body #detail.task-dialog .task-action-brief,html body #detail.task-dialog .task-action-brief:has(.is-empty){background:var(--ui-panel,#eee)!important;border:1px solid var(--ui-line,#ccc)!important;border-radius:20px!important;padding:14px!important;margin:8px 0!important}
+html body #detail.task-dialog .task-action-brief .task-value button{padding:4px!important;min-height:48px!important;align-items:flex-start!important}
+html body #detail.task-dialog .task-action-brief .task-value strong{font-size:15px!important}
+html body #detail.task-dialog .task-action-brief textarea,html body #detail.task-dialog .task-action-brief input{width:100%;font-size:15px!important}
+html body #detail.task-dialog .task-summary-pair select{border-radius:999px!important;padding:7px 12px!important;font-size:13px!important}
+html body #detail.task-dialog .task-shortcut-bar>button{min-width:36px;min-height:36px;background:transparent!important;border:0!important;border-radius:10px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px!important}
+html body #detail.task-dialog .task-shortcut-bar>button:hover{background:var(--ui-hover,#8882)!important}
+html body #detail.task-dialog .task-shortcut-bar svg{width:18px!important;height:18px!important}
+html body #detail.task-dialog .dialog-footer .primary{border-radius:999px!important;padding:10px 18px!important}
+html body #detail.task-dialog .task-title-value strong{font-size:26px!important}
+html body #detail.task-dialog .task-tools{margin:0!important}
