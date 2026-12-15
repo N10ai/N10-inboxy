@@ -1,0 +1,66 @@
+/* Inboxy monochrome design system — loaded after legacy layout compatibility */
+:root{color-scheme:light;--ink:#202124;--paper:#fff;--surface:#f6f6f7;--line:#e7e7e9;--muted:#71717a;--accent:#222;--control-focus:#333;--green:#222}
+body,#app,#detail{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif!important;font-weight:400;color:var(--ink);font-synthesis:none}
+#app,#detail{--accent:#222;--control-focus:#333;--control-ink:#242424;--control-line:#e7e7e9;--green:#222}
+#app button,#detail button{box-shadow:none!important;text-shadow:none;font-weight:500;transition:background .15s,border-color .15s}
+#app button.primary,#detail button.primary,#app #mail-compose,#detail #customer-update{background:#222!important;color:white!important;border-color:#222!important;border-radius:10px!important}
+#app button.primary:hover,#detail button.primary:hover{background:#414141!important}
+#app button:focus-visible,#detail button:focus-visible{outline:2px solid #777!important;outline-offset:2px}
+#app .shell{gap:0!important;background:white!important}
+#app .topbar{margin:0!important;border-radius:0!important;padding:10px 20px!important;height:60px;min-height:60px}
+#app .topbar .search{font-size:14px;font-weight:400;max-width:380px}
+#app .sidebar{gap:8px!important;background:#f7f7f8!important}
+#app .sidebar-cap{margin-bottom:8px!important;border:0}
+#app .sidebar .nav button{font-weight:450!important;min-height:38px}
+#app .sidebar .nav button.active{background:#e8e8ea!important;color:#171717!important}
+#app .sidebar .nav .count{background:transparent!important;color:#777!important}
+#app .content{padding:24px clamp(16px,2.5vw,36px)!important;max-width:none}
+#app .heading h1{font-size:28px!important;font-weight:550!important;letter-spacing:-.045em}
+#app .heading{margin-bottom:20px!important}
+#app .segments{background:#f5f5f6!important;border:0!important;box-shadow:none!important}
+#app .segments button{font-weight:500!important}
+#app .column{background:#f8f8f9!important;border:0!important;padding:10px!important;min-height:180px!important}
+#app .column h2{font-weight:550!important;font-size:13px}
+#app .operation-card{padding:12px!important;margin-bottom:8px!important;min-height:0!important;box-shadow:none!important;border:1px solid #e4e4e7!important;border-radius:12px!important}
+#app .operation-card h3{font-size:14px!important;font-weight:550!important;line-height:1.4!important;letter-spacing:-.015em}
+#app .operation-card .ref{font-weight:450!important;font-size:10px!important;color:#777}
+#app .operation-card .card-bottom{margin-top:8px!important}
+#app .operation-card .card-move select{border:0!important;background:#f4f4f5!important}
+#app .operation-card .overdue-pill{background:#f3e9e9!important;color:#934343!important}
+#app .inbox-toolbar{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px!important;margin-bottom:12px}
+#app #mail-compose{flex:0 0 auto!important;width:auto!important;min-width:108px;order:0}
+#app #inbox-sync{flex:0 0 auto!important;width:auto!important;order:1}
+#app #mail-search{flex:1 1 180px!important;width:auto!important;min-width:120px;order:2;border-radius:10px;background:#f7f7f8;border:1px solid transparent}
+#app #mail-folder{flex:0 0 auto!important;width:auto!important;order:3}
+#app #mail-select-mode{order:4}
+#app #inbox-sync-state{order:5;flex:1 0 100%;font-size:11px}
+#app .mail-shortcuts{order:6;flex:1 0 100%;font-size:10px}
+#app .mail-list{border:0!important;border-radius:0!important}
+#app .mail-select-row{border:0!important;border-bottom:1px solid #ededee!important;padding:4px 0!important}
+#app .mail-row{border:0!important;background:transparent!important;padding:8px 10px!important;text-align:left}
+#app .mail-row strong{font-size:14px!important;font-weight:550!important;line-height:1.4}
+#app .mail-row small,#app .mail-preview{font-weight:400!important;color:#71717a!important}
+#app .mail-row.selected{background:#f0f0f2!important;border-radius:10px!important}
+#app .mail-quick-task{border:0!important;background:#f4f4f5!important;border-radius:9px!important;min-height:36px}
+#app .copilot-launch{border:1px solid #e8e8eb!important;background:#fafafa!important;box-shadow:none!important}
+#app .copilot-launch h2{font-weight:500!important}
+#detail{background:white!important;border:1px solid #e6e6e6!important;border-radius:20px!important;box-shadow:0 20px 80px #0002!important}
+#detail::backdrop{background:#16161655!important;backdrop-filter:blur(4px)}
+#detail .dialog-head,#detail .dialog-footer{background:white!important;box-shadow:none!important;border-color:#ededed!important}
+#detail .dialog-head h2{font-weight:500!important;font-size:14px}
+#detail .dialog-body{background:white!important}
+#detail.task-dialog{width:min(760px,calc(100vw - 32px))!important;max-width:760px!important;height:auto!important;max-height:calc(100dvh - 40px)!important}
+#detail.task-dialog .task-workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important}
+#detail.task-dialog .work-steps{border:0!important;padding:0!important}
+#detail.task-dialog .task-title-value>button{font-size:24px!important;line-height:1.3!important;font-weight:550!important;letter-spacing:-.035em}
+#detail.task-dialog .task-next-value>button{background:#f6f6f7!important;border:0!important;border-radius:12px!important}
+#detail.task-dialog .quick-more{border-color:#ededee!important}
+#detail.task-dialog .shipment-timing{background:#f7f7f8!important;border:0!important}
+#detail.task-dialog .shipment-timing.is-late{background:#f8f0f0!important}
+#detail.task-dialog button:not(.primary){border-color:#e8e8e8}
+#detail.task-dialog .task-assignment select{font-weight:400!important;background:#f6f6f7!important;border:0!important}
+@media(min-width:761px){#app .shell{padding:0!important;grid-template-columns:216px minmax(0,1fr)!important}#app .shell.sidebar-compact{grid-template-columns:56px minmax(0,1fr)!important}#app .topbar{grid-column:1/-1}#app .main{margin:0!important}}
+@media(max-width:760px){#app .content{padding:14px!important}#app .heading h1{font-size:24px!important}#detail.task-dialog{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}#app #mail-search{flex-basis:100%!important;order:5}#app #inbox-sync-state{order:6}#app .mail-shortcuts{display:none}}
+
+/* AI-first home architecture */
+#app .briefing-home{max-width:720px;margin:36px auto 40px;padding:12px 0;text-align:center}#app .briefing-intro small{font-size:10px;letter-spacing:.12em;color:#777}#app .briefing-intro h2{font-size:clamp(24px,3vw,34px);font-weight:500;letter-spacing:-.045em;margin:12px 0}#app .briefing-intro p{color:#71717a;font-size:14px}#app .briefing-prompt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:1px solid #dedee2!important;border-radius:24px!important;padding:18px 20px!important;margin:24px 0 12px;background:white!important;font-size:15px;color:#71717a;box-shadow:0 4px 20px #00000008!important}#app .prompt-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#222;color:white;font-size:20px}#app .briefing-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#app .briefing-links button{display:flex;align-items:center;gap:8px;border:1px solid #e8e8ea;border-radius:999px;background:white;font-size:12px}#app .briefing-next,#app .briefing-section-title,#app .today-grid,#app .daily-review{max-width:960px;margin:0 auto 24px}#app .briefing-next h2,#app .briefing-section-title h2{font-size:18px;font-weight:550;letter-spacing:-.025em}#app .briefing-next .today-row{padding:14px 0;border-bottom:1px solid #eee}#app .briefing-section-title p{font-size:13px;color:#777}#app .today-grid{display:block!important}#app .today-grid .panel{margin:0!important;padding:16px 0!important;border-radius:0!important;border:0!important;border-top:1px solid #e8e8ea!important}#app .today-grid .panel:has(>p.muted){display:none}#app .daily-review{display:block!important}#app .daily-review .panel{margin-bottom:16px} @media(max-width:760px){#app .briefing-home{margin:12px auto 28px}#app .briefing-prompt{padding:12px!important}}
