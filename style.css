@@ -1697,3 +1697,97 @@ body::before { background: none; }
 }
 @media(max-width:999px){#app .mail-reader>.mail-list{display:none}}
 @media(max-width:760px){#app .mail-shortcuts{display:none}}
+
+/* Inboxy / editorial workspace — final visual layer */
+:root{--accent:#e64b32;--accent-wash:#fff1ed;--green:#202124;--muted:#65686d;--border:#e3e4e7;--control-line:#dedfe3;--control-muted:#65686d;--control-focus:#e64b32;background:#f7f7f8;color:#202124;font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:13px}
+body,#app{background:#f7f7f8}
+#app .shell{background:#f7f7f8;gap:0}
+#app .main{background:#fff;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
+#app .topbar{background:#fff;border:0;border-bottom:1px solid #e3e4e7;border-radius:0;box-shadow:none;backdrop-filter:none}
+#app .glass-welcome{font-weight:600;letter-spacing:-.02em}
+#app .glass-welcome small{display:none}
+#app .topbar .search{background:#f5f5f6;border:1px solid #e6e6e8;border-radius:7px;box-shadow:none}
+#app .heading h1{font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.045em;margin-bottom:4px}
+#app .heading p{font-size:12px;color:#686b70}
+#app .heading{margin:4px 0 18px}
+#app .content>.eyebrow{display:none}
+#app .toolbar{gap:8px;margin-bottom:12px;padding-bottom:10px;border-color:#e5e5e7}
+#app :is(button,select,input,textarea),#detail :is(button,select,input,textarea){border-radius:7px;box-shadow:none}
+#app button:not(.primary):hover,#detail button:not(.primary):hover{background:#f1f1f3}
+#app .primary,#detail .primary{background:#202124;color:white;border:1px solid #202124;font-weight:600;box-shadow:none}
+#app .primary:hover,#detail .primary:hover{background:#38393d;color:white}
+#app :is(#new-task,#mail-compose),#detail #task-customer-update{background:#e64b32;border-color:#e64b32;color:white}
+#app :is(#new-task,#mail-compose):hover,#detail #task-customer-update:hover{background:#c83b25}
+#app .segments{background:#f3f3f5;border:1px solid #e6e6e8;border-radius:8px;padding:3px;gap:2px}
+#app .segments button.active{background:#fff;border:1px solid #dedfe3;box-shadow:0 1px 2px #00000008}
+#app .column:not(.drop-over){background:#f6f6f7;border:1px solid #ededf0;border-radius:9px;padding:7px;box-shadow:none;backdrop-filter:none}
+#app .column-head{padding:6px 4px 10px;font-size:12px;font-weight:650}
+#app .column-head .number{background:transparent;color:#777a80;font-variant-numeric:tabular-nums}
+#app .operation-card,#app .status-board .operation-card,#app .group-board .operation-card{border:1px solid #e0e1e4;border-radius:7px;background:#fff;box-shadow:0 1px 2px #14151a06;padding:8px 9px;gap:4px;transition:border-color .12s,box-shadow .12s;transform:none}
+#app .operation-card:hover{border-color:#a9abb0;box-shadow:0 2px 5px #14151a0a;transform:none}
+#app .operation-card h3{font-weight:620;font-size:13px;color:#222328;letter-spacing:-.015em}
+#app .operation-card :is(.ref,.customer){color:#686b70}
+#app .operation-card .badge.Urgent{background:#fff0ec;color:#b72f1b}
+#app .operation-card .badge.High{background:#f2f2f3;color:#45464b}
+#app .operation-card .card-move select{background:#f7f7f8;border-color:#e7e7e9}
+#app .compact-reply{color:#b72f1b}
+#app .panel,#app .stat,#app .table-wrap,#app .inline-capture{border:1px solid #e3e4e7;border-radius:9px;background:white;box-shadow:none;backdrop-filter:none}
+#app .stat strong{font-weight:650;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#app .inbox-toolbar{gap:7px;padding:8px 0;align-items:center}
+#app .operator-inbox.mail-index .mail-list,#app .mail-reader>.mail-list,#app .mail-reader>.mail-body{border:1px solid #e3e4e7;border-radius:8px;box-shadow:none}
+#app .operator-inbox .mail-select-row{background:#fff;border-bottom:1px solid #ececef;box-shadow:none}
+#app .operator-inbox .mail-row{background:transparent;border-radius:0;box-shadow:none;padding:10px 12px;gap:3px}
+#app .operator-inbox .mail-row:hover{background:#f7f7f8}
+#app .operator-inbox .mail-row.selected{background:#f0f1f3;box-shadow:inset 2px 0 #e64b32}
+#app .operator-inbox .mail-row strong{color:#202124;font-weight:620;letter-spacing:-.01em}
+#app .operator-inbox .mail-preview{color:#65686d}
+#app .mail-quick-task{border:1px solid #e3e4e7;background:#fff;color:#333;font-size:11px}
+#app .conversation-header h2{font-size:21px;letter-spacing:-.035em;line-height:1.25;font-weight:650}
+#app .mail-body pre{font-size:13px;line-height:1.65;color:#303137;overflow-wrap:anywhere}
+#app .mail-message{border-color:#e3e4e7;border-radius:7px}
+#detail{border:1px solid #e0e1e4;border-radius:12px;background:#fff;box-shadow:0 24px 80px #15161a26}
+#detail::backdrop{background:#17181c55;backdrop-filter:blur(2px)}
+#detail .dialog-head,#detail .dialog-footer{background:#fff;border-color:#e3e4e7}
+#detail .dialog-head h2{font-size:19px;font-weight:650;letter-spacing:-.035em}
+#detail :is(input,select,textarea){border-color:#dedfe3;background:#fff}
+#app :is(button,input,select,textarea):focus-visible,#detail :is(button,input,select,textarea,summary):focus-visible{outline:2px solid #e64b32;outline-offset:2px}
+@media(min-width:761px){
+ #app .shell{grid-template-columns:206px minmax(0,1fr)}
+ #app .shell.sidebar-compact{grid-template-columns:56px minmax(0,1fr)}
+ #app .sidebar{background:#f7f7f8;color:#26272b;border:0;border-right:1px solid #e3e4e7;border-radius:0;box-shadow:none;padding:12px 10px;backdrop-filter:none}
+ #app .sidebar-cap{border-color:#e3e4e7;padding:6px 3px 13px}
+ #app .sidebar-cap strong{font-size:16px;letter-spacing:-.045em;font-weight:750}
+ #app .sidebar-brand{background:#202124;color:#fff;border:0;border-radius:7px}
+ #app #sidebar-toggle{background:transparent;border:1px solid #e3e4e7;color:#5e6065;border-radius:6px}
+ #app .sidebar .nav button{color:#51535a;min-height:34px;border-radius:6px;font-size:12px;gap:8px}
+ #app .sidebar .nav button:hover{background:#ebebee;color:#202124}
+ #app .sidebar .nav button.active{background:#e7e7ea;color:#202124;box-shadow:none;font-weight:650}
+ #app .sidebar .nav button:not(.active) .count,#app .sidebar .nav button.active .count{background:transparent;color:#666970}
+ #app .sidebar :is(.sidebar-groups,.nav label){border-color:#e3e4e7}
+ #app .sidebar .nav label{background:transparent;color:#777a80}
+ #app .sidebar .sidebar-groups h2{color:#777a80;font-size:10px;letter-spacing:.07em}
+ #app .sidebar .group-dot{background:#a3a5aa;box-shadow:none}
+ #app .sidebar .nav button:focus-visible,#app #sidebar-toggle:focus-visible{outline:2px solid #e64b32}
+ #app .main .content{padding:22px 24px}
+}
+@media(max-width:760px){
+ #app .shell{padding:65px 10px calc(78px + env(safe-area-inset-bottom))}
+ #app .topbar{inset:0 0 auto;height:56px;padding:6px 10px}
+ #app .main{background:transparent}
+ #app .heading h1{font-size:24px}
+ #app .glass-dock{inset:auto 0 0;max-width:none;width:100%;border:0;border-top:1px solid #e3e4e7;border-radius:0;background:#fff;box-shadow:none;padding:5px 8px calc(5px + env(safe-area-inset-bottom));backdrop-filter:none}
+ #app .glass-dock>button:not(.active),#app .glass-dock>button:not(.active) :is(span,svg){color:#666970}
+ #app .glass-dock>button.active,#app .glass-dock>button.active :is(span,svg){color:#c83b25;background:#fff0ec}
+ #app .glass-dock>button{border-radius:7px;min-height:44px}
+ #app .mobile-nav-open .sidebar{background:#fff;color:#202124;border:1px solid #e3e4e7;border-radius:12px;box-shadow:0 12px 40px #0002;backdrop-filter:none}
+ #app .mobile-nav-open .sidebar .nav button{color:#51535a;border-radius:7px}
+ #app .mobile-nav-open .sidebar .nav button.active{background:#ededf0;color:#202124}
+ #app .mobile-nav-open .sidebar .nav button:not(.active) .count{color:#65686d;background:transparent}
+ #app .mobile-nav-open .sidebar .sidebar-groups h2{color:#65686d}
+ #app #mobile-menu-close{color:#202124;background:#f4f4f5;border-color:#e3e4e7}
+ #app .sidebar-brand{background:#202124;color:#fff}
+ #app .inbox-toolbar input[type=search]{min-width:0;flex:1 1 130px}
+ #app .inbox-toolbar{flex-wrap:wrap}
+ #app .operation-card :is(.card-owner,.card-due){min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){#app *,#detail *{animation:none!important;transition:none!important}}
