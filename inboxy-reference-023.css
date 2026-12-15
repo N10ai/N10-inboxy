@@ -1,0 +1,35 @@
+/* Reference layout: compact rail, quiet canvas, real composer and floating dock. */
+#app .page-today .heading{display:none}
+#app .sidebar-cap strong{font-size:22px!important;font-weight:650!important;letter-spacing:-.04em}
+#app .sidebar .nav button{background:transparent!important;border:0!important;box-shadow:none!important;font-weight:450!important}
+#app .sidebar .nav button.active{background:#e8e8e8!important}
+#app .sidebar .nav button:hover{background:#8882!important}
+#app .sidebar .nav{gap:5px!important}
+#app .sidebar .nav label{margin:16px 8px 4px!important}
+#app .briefing-home{max-width:760px!important;margin:48px auto 36px!important;padding:0!important}
+#app .briefing-sparkle{font-size:34px;line-height:1.1;display:block;margin-bottom:16px}
+#app .briefing-intro h2{font-size:clamp(22px,2.6vw,32px)!important;font-weight:600!important;margin:0 0 20px!important}
+#app .home-ai-composer{display:flex;flex-direction:column;gap:4px;text-align:left;background:#f5f5f5;border:1px solid #dedede;border-radius:22px;padding:14px 16px;margin:0}
+#app .home-ai-composer textarea{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;resize:vertical;min-height:48px;width:100%;font:inherit;font-size:15px;padding:0!important;color:inherit}
+#app .home-ai-actions{display:flex;align-items:center;gap:8px}
+#app .home-ai-actions button,#app .home-dock button{display:grid;place-items:center;width:34px;height:34px;padding:0!important;border:0!important;border-radius:50%;background:transparent!important;color:inherit!important;font-size:19px}
+#app .home-ai-actions button:hover,#app .home-dock button:hover{background:#8882!important}
+#app .home-ai-actions .home-send{margin-left:auto;background:#222!important;color:white!important}
+#app .briefing-links{margin-top:14px}
+#app .briefing-links button{font-weight:450!important;border-radius:999px!important;background:transparent!important}
+#app .briefing-next{max-width:760px!important;margin:0 auto 24px!important}
+#app .briefing-next h2{font-size:17px!important;margin-bottom:16px}
+#app .briefing-next .today-row{display:flex;align-items:center;gap:12px;min-height:64px;border-top:1px solid #dedede;border-bottom:0!important;padding:12px 0!important}
+#app .briefing-next .today-row:before{content:'';width:11px;height:11px;border:1px solid #888;border-radius:50%;flex:none}
+#app .briefing-next .today-row>div:first-child{flex:1;min-width:0}
+#app .briefing-next .today-row strong{font-size:14px;font-weight:450!important}
+#app .briefing-next .today-row small{font-size:11px}
+#app .briefing-next .today-row button{background:transparent!important;border:0!important;font-size:20px}
+#app .home-dock{position:sticky;bottom:16px;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;max-width:360px;margin:16px auto 32px;padding:5px 12px;border:1px solid #ddd;border-radius:18px;background:#f5f5f5ed;backdrop-filter:blur(18px);box-shadow:0 8px 24px #0001}
+#app .home-dock button:last-child{border-left:1px solid #8884!important;border-radius:0!important;padding-left:10px!important}
+html[data-inboxy-theme=dark] #app .sidebar .nav button.active{background:#303030!important;color:#fff!important}
+html[data-inboxy-theme=dark] #app .home-ai-composer,html[data-inboxy-theme=dark] #app .home-dock{background:#303030!important;border-color:#484848!important;color:#eee!important}
+html[data-inboxy-theme=dark] #app .home-ai-actions .home-send{background:#eee!important;color:#222!important}
+html[data-inboxy-theme=dark] #app .briefing-next .today-row{border-color:#414141!important}
+html[data-inboxy-theme=dark] #app .briefing-links button{border-color:#484848!important;color:#ddd!important}
+@media(max-width:760px){#app .briefing-home{margin:24px auto!important}#app .home-dock{bottom:72px}#app .briefing-next .today-row{min-height:54px}}
