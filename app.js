@@ -304,7 +304,7 @@ function taskCreatedLabel(task){
  const label=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(new Date(date));
  return `<time class="task-created" datetime="${esc(date)}" title="${esc(fmt(date))}">Created ${esc(label)}</time>`;
 }
-function card(t,{draggable=true}={}){const parent=handoffParent(t),blocks=blockedBy(t,state.tasks),children=state.tasks.filter(x=>x.parentId===t.id),threads=conversations();return `<article class="card operation-card priority-${t.priority.toLowerCase()} ${blocks.length?'has-blockers':''} ${t.status==='Completed'?'is-complete':''}" draggable="${draggable}" tabindex="0" role="group" data-task="${t.id}" aria-label="${esc(taskHeading(t))}"><div class="card-context"><span class="ref">${esc(taskReferences(t).find(ref=>ref!==taskHeading(t))||t.workflow||'GENERAL REQUEST')}</span>${draggable?`<button class="drag-handle" data-drag="${t.id}" aria-label="Drag ${esc(taskHeading(t))}" title="Drag to move or reorder" draggable="false">${controlIcon('grip')}</button>`:''}</div><button class="card-open"><h3>${esc(taskHeading(t))}</h3></button>${linkedEmailSubject(t,threads)}<div class="customer">${taskCustomer(t)?esc(taskCustomer(t))+' · ':''}<button class="group-chip" data-quick-edit="${esc(t.id)}" data-field="team">${esc(t.team)}</button>${parent?' · Handoff':''}</div>${taskCreatedLabel(t)}${parent?`<p class="handoff-work">${esc(t.title)}</p>`:t.description?`<p class="handoff-work board-description">${esc(t.description)}</p>`:''}<button class="next-action" data-field="nextAction" data-quick-edit="${t.id}"><span>NEXT</span><strong>${esc(nextAction(t)||'Add next action')}</strong><span>${controlIcon('arrow')}</span></button>${blocks.length?`<div class="blocked-line">${controlIcon('branch')} Waiting on ${esc(blocks[0].title)}${blocks.length>1?' +'+(blocks.length-1):''}</div>`:''}<div class="card-signals"><span class="badge ${t.priority}">${esc(t.priority)}${t.priorityOverride?' · Manual':''}</span>${deadline(t)&&dueTime(deadline(t))<Date.now()&&t.status!=='Completed'?'<span class="overdue-pill">Overdue</span>':''}${children.length?`<span>${controlIcon('checklist')} ${children.filter(c=>c.status==='Completed').length}/${children.length}</span>`:''}${t.followUp?`<span title="Follow-up">${controlIcon('timer')} ${esc(fmt(t.followUp))}</span>`:''}</div><div class="card-bottom"><button class="card-owner" data-field="owner" data-quick-edit="${t.id}"><span class="avatar">${esc(initials(t.owner))}</span>${esc(t.owner)}</button><button class="card-due ${dueTime(deadline(t))<Date.now()&&t.status!=='Completed'?'overdue':''}" data-field="${t.cutoff?'cutoff':'due'}" data-quick-edit="${t.id}">${t.cutoff?'Cutoff · '+esc(fmt(t.cutoff)):t.due?esc(fmt(t.due)):'＋ Due date'}</button></div><label class="card-move"><span>Move to</span><select data-move="${t.id}" aria-label="Move ${esc(taskHeading(t))} to status">${options(STATUSES,t.status)}</select></label></article>`;}
+function card(t,{draggable=true}={}){const parent=handoffParent(t),blocks=blockedBy(t,state.tasks),children=state.tasks.filter(x=>x.parentId===t.id),threads=conversations();return `<article class="card operation-card priority-${t.priority.toLowerCase()} ${blocks.length?'has-blockers':''} ${t.status==='Completed'?'is-complete':''}" draggable="${draggable}" tabindex="0" role="group" data-task="${t.id}" aria-label="${esc(taskHeading(t))}"><div class="card-context"><span class="ref">${esc(taskReferences(t).find(ref=>ref!==taskHeading(t))||t.workflow||'GENERAL REQUEST')}</span>${draggable?`<button class="drag-handle" data-drag="${t.id}" aria-label="Drag ${esc(taskHeading(t))}" title="Drag to move or reorder" draggable="false">${controlIcon('grip')}</button>`:''}</div><button class="card-open"><h3>${esc(taskHeading(t))}</h3></button>${linkedEmailSubject(t,threads)}<div class="customer">${taskCustomer(t)?esc(taskCustomer(t))+' · ':''}<button class="group-chip" data-quick-edit="${esc(t.id)}" data-field="team">${esc(t.team)}</button>${parent?' · Handoff':''}</div>${parent?`<p class="handoff-work">${esc(t.title)}</p>`:t.description?`<p class="handoff-work board-description">${esc(t.description)}</p>`:''}<button class="next-action" data-field="nextAction" data-quick-edit="${t.id}"><span>NEXT</span><strong>${esc(nextAction(t)||'Add next action')}</strong><span>${controlIcon('arrow')}</span></button>${blocks.length?`<div class="blocked-line">${controlIcon('branch')} Waiting on ${esc(blocks[0].title)}${blocks.length>1?' +'+(blocks.length-1):''}</div>`:''}<div class="card-signals">${pendingReply(t,threads)?`<span class="compact-reply" title="New email">${controlIcon('mail')} Reply</span>`:''}<span class="badge ${t.priority}">${esc(t.priority)}${t.priorityOverride?' · Manual':''}</span>${deadline(t)&&dueTime(deadline(t))<Date.now()&&t.status!=='Completed'?'<span class="overdue-pill">Overdue</span>':''}${children.length?`<span>${controlIcon('checklist')} ${children.filter(c=>c.status==='Completed').length}/${children.length}</span>`:''}${t.followUp?`<span title="Follow-up">${controlIcon('timer')} ${esc(fmt(t.followUp))}</span>`:''}</div><div class="card-bottom"><button class="card-owner" data-field="owner" data-quick-edit="${t.id}"><span class="avatar">${esc(initials(t.owner))}</span>${esc(t.owner)}</button><button class="card-due ${dueTime(deadline(t))<Date.now()&&t.status!=='Completed'?'overdue':''}" data-field="${t.cutoff?'cutoff':'due'}" data-quick-edit="${t.id}">${t.cutoff?'Cutoff · '+esc(fmt(t.cutoff)):t.due?esc(fmt(t.due)):'＋ Due date'}</button></div><label class="card-move"><span>Move to</span><select data-move="${t.id}" aria-label="Move ${esc(taskHeading(t))} to status">${options(STATUSES,t.status)}</select></label></article>`;}
 function groupBoard(list){
  const columns=state.groups.filter(group=>team==='All teams'||group.name===team);
  const known=new Set(columns.map(group=>group.name));
@@ -492,7 +492,7 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
  ${t.waitingFor?`<span>${esc(t.waitingFor)}</span>`:''}
  <small>${t.followUp?'Follow up '+esc(fmt(t.followUp)):'No follow-up set'}</small>
  <div class="actions">${waitingActions(t,threads)}<button id="resume-wait">Resume work</button></div></div>`:
- t.status!=='Completed'?`<button data-edit-wait="${esc(t.id)}">Waiting on…</button>`:''}${t.parentId?`<p><button class="linkbutton" id="parent-task">↑ Open parent task</button></p>`:''}${blocks.length?`<div class="shipment-blockers"><strong>Blocked by</strong>${blocks.map(b=>`<button type="button" data-open-blocker="${esc(b.id)}">${esc(taskHeading(b))} ${controlIcon('arrow')}</button>`).join('')}</div>`:''}</div><div class="work-steps"><details class="quick-more task-checklist" open><summary>Checklist${children.length?' · '+done+'/'+children.length:''}</summary>${children.length?`<progress class="shipment-progress" aria-label="Checklist completion" max="${children.length}" value="${done}"></progress>`:''}<div class="section-title checklist-add-area"><h3 class="visually-hidden">Add to checklist</h3>${t.status==='Completed'?'':`<button id="show-checklist-add" type="button" aria-controls="checklist-add-editor" aria-expanded="false">${controlIcon('plus')} Add step</button><div id="checklist-add-editor" hidden><form id="inline-subtask" class="inline-form"><input name="title" required maxlength="180" aria-label="New subtask" placeholder="Add a step…"><button>Add</button></form><details class="step-handoff"><summary>Assign this step</summary><label class="field">Group<select name="step-team" form="inline-subtask"><option value="">Keep in this checklist</option>${options(TEAMS.filter(name=>name!==t.team),'')}</select></label><label class="field">Member<select name="step-owner" form="inline-subtask"><option value="">Default assignment</option>${options(USERS,'')}</select></label></details></div>`}</div>${shipmentChecklist(children,next)}</details></div></div><details class="quick-more task-thread"><summary>Linked email ${emails.length?' · '+emails.length:''}</summary><div class="section-title"><h3>Conversations</h3><button id="link-email">Link email</button>${pendingReply(t,threads)?'<button id="mark-mail-reviewed">Mark replies reviewed</button>':''}</div>${emails.map(e=>`<div class="note"><strong>${esc(e.subject)}</strong><small>${esc(e.from)}</small><p>${esc(e.body)}</p>${attachmentButtons(e)}<button data-reply="${e.id}">Draft reply ↗</button></div>`).join('')||'<p class="muted">No emails linked to this task.</p>'}</details><details class="quick-more"><summary>Activity</summary>${t.activity.map(a=>`<p class="muted">${esc(a.text)} · ${esc(fmt(a.date))} ${a.emailId&&state.emails.some(e=>e.id===a.emailId)?`<button data-source-email="${esc(a.emailId)}">Source email</button>`:''}</p>`).join('')||'<p class="muted">No activity yet.</p>'}</details><details class="quick-more"><summary>Task settings</summary><div class="actions"><button id="edit-task">Dependencies & sharing</button>${s?'<button id="share-task">Shipment update preview</button>':''}<button id="delete-task" class="danger">Delete task</button></div></details>`,`<button type="button" id="task-customer-update">${controlIcon('mail')} Customer update</button>${t.status!=='Completed'?'<button id="complete-task" class="primary">Mark complete</button>':''}`,true);
+ t.status!=='Completed'?`<button data-edit-wait="${esc(t.id)}">Waiting on…</button>`:''}${t.parentId?`<p><button class="linkbutton" id="parent-task">↑ Open parent task</button></p>`:''}${blocks.length?`<div class="shipment-blockers"><strong>Blocked by</strong>${blocks.map(b=>`<button type="button" data-open-blocker="${esc(b.id)}">${esc(taskHeading(b))} ${controlIcon('arrow')}</button>`).join('')}</div>`:''}</div><div class="work-steps"><details class="quick-more task-checklist" open><summary>Checklist${children.length?' · '+done+'/'+children.length:''}</summary>${children.length?`<progress class="shipment-progress" aria-label="Checklist completion" max="${children.length}" value="${done}"></progress>`:''}<div class="section-title checklist-add-area"><h3 class="visually-hidden">Add to checklist</h3>${t.status==='Completed'?'':`<button id="show-checklist-add" type="button" aria-controls="checklist-add-editor" aria-expanded="false">${controlIcon('plus')} Add step</button><div id="checklist-add-editor" hidden><form id="inline-subtask" class="inline-form"><input name="title" required maxlength="180" aria-label="New subtask" placeholder="Add a step…"><button>Add</button></form><details class="step-handoff"><summary>Assign this step</summary><label class="field">Group<select name="step-team" form="inline-subtask"><option value="">Keep in this checklist</option>${options(TEAMS.filter(name=>name!==t.team),'')}</select></label><label class="field">Member<select name="step-owner" form="inline-subtask"><option value="">Default assignment</option>${options(USERS,'')}</select></label></details></div>`}</div>${shipmentChecklist(children,next)}</details></div></div><details class="quick-more task-thread"><summary>Linked email ${emails.length?' · '+emails.length:''}</summary><div class="section-title"><h3>Conversations</h3><button id="link-email">Link email</button>${pendingReply(t,threads)?'<button id="mark-mail-reviewed">Mark replies reviewed</button>':''}</div>${emails.map(e=>`<div class="note"><strong>${esc(e.subject)}</strong><small>${esc(e.from)}</small><p>${esc(e.body)}</p>${attachmentButtons(e)}<button data-reply="${e.id}">${e.connectionId?'Reply':'Draft reply'} ↗</button></div>`).join('')||'<p class="muted">No emails linked to this task.</p>'}</details><details class="quick-more"><summary>Activity</summary>${t.activity.map(a=>`<p class="muted">${esc(a.text)} · ${esc(fmt(a.date))} ${a.emailId&&state.emails.some(e=>e.id===a.emailId)?`<button data-source-email="${esc(a.emailId)}">Source email</button>`:''}</p>`).join('')||'<p class="muted">No activity yet.</p>'}</details><details class="quick-more"><summary>Task settings</summary><div class="actions"><button id="edit-task">Dependencies & sharing</button>${s?'<button id="share-task">Shipment update preview</button>':''}<button id="delete-task" class="danger">Delete task</button></div></details>`,`<button type="button" id="task-customer-update">${controlIcon('mail')} Customer update</button>${t.status!=='Completed'?'<button id="complete-task" class="primary">Mark complete</button>':''}`,true);
  $('#task-customer-update').onclick=()=>taskCustomerUpdate(t,children,cutoffThreads.filter(thread=>thread.taskIds.includes(id)||t.shipmentId&&thread.shipmentIds.includes(t.shipmentId)));
  bindAttachments();
  bindTaskShortcuts(t,children);
@@ -824,6 +824,11 @@ function inboxCount(){
  const archived=personalState('inbox-view');
  return conversations().filter(thread=>!thread.taskIds.length&&!thread.latest.deletedAt&&archived[thread.key]?.latestId!==thread.latest.id).length;
 }
+function nextInboxMessage(exclude){
+ const metadata=personalState('inbox-view');
+ const next=conversations().find(t=>!t.latest.deletedAt&&!t.taskIds.length&&t.key!==exclude&&metadata[t.key]?.latestId!==t.latest.id&&(!mailQuery.trim()||t.messages.some(m=>[m.from,m.subject,m.body].join(' ').toLowerCase().includes(mailQuery.trim().toLowerCase()))));
+ selectedEmail=next?.latest.id;mailReading=Boolean(next);captureEmailId='';mailActionDraft=null;
+}
 function inboxHTML(){
  const metadata=personalState('inbox-view'),query=mailQuery.trim().toLowerCase();
  const threads=conversations().filter(thread=>{
@@ -849,7 +854,7 @@ function inboxHTML(){
  const list=threads.map(item=>`<div class="mail-select-row ${mailSelecting?'mail-selection-mode':''} ${selectedThreads.has(item.key)?'mail-selected':''}"><input type="checkbox" data-select-mail="${esc(item.key)}" aria-label="Select ${esc(item.latest.subject)}" ${selectedThreads.has(item.key)?'checked':''}><button class="mail-row ${item===thread?'selected':''}" data-email="${esc(item.latest.id)}">
   <small>${esc(item.latest.from.split(' <')[0].replaceAll('"',''))} <time>${esc(fmt(item.latest.date))}</time></small>
   <strong>${esc(item.latest.subject)}</strong>
-  ${mailTypeLabel(item.latest)}
+  <span class="mail-preview">${esc(String(item.latest.body||'').replace(/\s+/g,' ').trim().slice(0,150))}</span>
   ${item.taskIds.length?`<span class="mail-row-meta">${item.taskIds.length} linked</span>`:''}
  </button>${inboxFilter==='Inbox'&&!mailSelecting?`<button class="mail-quick-task" type="button" data-quick-task="${esc(item.latest.id)}" aria-label="Create task from ${esc(item.latest.subject)}" title="Create task">${controlIcon('plus')}<span>Task</span></button>`:''}</div>`).join('');
  return `${e?`<button id="mail-back">${controlIcon('back')} Back to inbox</button>`:toolbar}${!e&&(mailSelecting||selectedCount)?`<div class="actions selection-bar mail-bulk-bar"><label><input type="checkbox" id="select-mail" ${threads.length&&threads.every(item=>selectedThreads.has(item.key))?'checked':''}> Select visible</label><span>${selectedCount} selected</span>${inboxFilter!=='Trash'?`<button id="bulk-email-archive" ${selectedCount?'':'disabled'}>${inboxFilter==='Archived'?'Unarchive':'Archive'}</button>`:''}<button id="bulk-mail-action" ${selectedCount?'':'disabled'}>${inboxFilter==='Trash'?'Restore selected':'Move selected to Trash'}</button></div>`:''}<div class="mail operator-inbox ${e?'mail-reader':'mail-index'}">
@@ -860,10 +865,10 @@ function inboxHTML(){
    ${mailTypeLabel(e)}
    <div class="actions">
     <button class="primary" id="email-reply">${e.connectionId?'Reply':'Draft reply'}</button>
-    ${inboxFilter==='Trash'||captureEmailId===e.id?'':'<button id="email-task">Create task</button>'}<details class="mail-more"><summary>More</summary><div class="actions">${inboxFilter==='Trash'?'':'<button id="email-link">Link task</button><button id="email-link-operation">Link operation</button>'}
+    ${inboxFilter==='Trash'||captureEmailId===e.id?'':'<button id="email-task">Create task</button>'}${inboxFilter!=='Trash'?'<button id="email-link">Link task</button><button id="email-archive">'+(inboxFilter==='Archived'?'Restore':'Archive')+'</button>':''}<details class="mail-more"><summary>More</summary><div class="actions">${inboxFilter==='Trash'?'':'<button id="email-link-operation">Link operation</button>'}
     ${!e.connectionId&&inboxFilter!=='Trash'?'<button id="email-edit">Edit captured email</button>':''}
     <button id="email-trash">${inboxFilter==='Trash'?'Restore':'Move to Trash'}</button>
-    ${inboxFilter==='Trash'?'':`<button id="email-archive">${inboxFilter==='Archived'?'Restore to inbox':'Archive in Inboxy'}</button>`}</div></details>
+    </div></details>
    </div>
   </header>
   ${inboxFilter!=='Trash'&&captureEmailId===e.id?composerHTML(e):''}
@@ -913,7 +918,7 @@ function bindInbox(){
   const task=current&&!current.taskIds.length&&suggestedMailTask(current);
   if(!task)return toast('The matching task has changed. Reopen the email.');
   addMailLink(current.latest,task.id);
-  mailReading=false;captureEmailId='';mailActionDraft=null;save();render();toast('Conversation linked');
+  if(inboxFilter==='Inbox')nextInboxMessage(current.key);else {mailReading=false;captureEmailId='';mailActionDraft=null;}save();render();toast('Conversation linked');
  });
  $('#email-task')?.addEventListener('click',()=>startEmailTask(e));
  $('#email-reply')?.addEventListener('click',()=>draftReply(e.id));
@@ -930,7 +935,7 @@ function bindInbox(){
    event.preventDefault();
    const id=new FormData(event.target).get('task');
    if(!id)return toast('Create a task first.');
-   addMailLink(e,id);mailReading=false;save();$('#detail').close();render();
+   addMailLink(e,id);if(inboxFilter==='Inbox')nextInboxMessage(thread.key);else mailReading=false;save();$('#detail').close();render();
   };
  });
  showInboxSync();
@@ -1217,7 +1222,7 @@ function composerHTML(email){
    <label class="capture-group"><span>Member</span><select name="member">${options(USERS,member)}</select></label>
    <div class="capture-submit-group">
     <button id="cancel-task-capture" type="button">Cancel</button>
-    <button class="primary capture-submit" type="submit">Add task</button>
+    <button class="primary capture-submit" type="submit">${email&&inboxFilter==='Inbox'?'Create & next':'Add task'}</button>
    </div>
   </div>
   <div class="capture-template-bar">${workflowPicker(true)}</div>
@@ -1273,12 +1278,14 @@ function bindComposer(email){
   state.tasks.push(task);addWorkflowSteps(task,steps);
   if(email){
    addMailLink(email,task.id);captureEmailId='';mailActionDraft=null;
-   if(draft?.returnToInbox)mailReading=false;
+   if(inboxFilter==='Inbox')nextInboxMessage(mailKey(email));
+   else if(draft?.returnToInbox)mailReading=false;
   }
   else captureOpen=false;
   form.reset();form.querySelector('.capture-extras').open=false;setCustomerChoice(form,'');form.elements.workflow.onchange();
   save();render();
-  if(draft?.returnToInbox)window.scrollTo({top:mailListScroll,behavior:'instant'});
+  if(email&&inboxFilter==='Inbox')window.scrollTo({top:0,behavior:'instant'});
+  else if(draft?.returnToInbox)window.scrollTo({top:mailListScroll,behavior:'instant'});
   else if(email)taskDetail(task.id);
   else $('#new-task')?.focus();
   toast(task.team?'Task added to '+task.team:'Task added');
@@ -1828,7 +1835,7 @@ function archiveConversations(keys){
   else metadata[thread.key]={latestId:thread.latest.id};
  }
  if(!setPersonalState('inbox-view',metadata))return;
- selectedThreads.clear();mailReading=false;render();
+ selectedThreads.clear();if(mailReading&&inboxFilter==='Inbox')nextInboxMessage(keys[0]);else mailReading=false;render();
  toast(restoring?'Moved out of archive':'Archived in Inboxy');
 }
 function bindEmailActions(thread,tasks){
