@@ -1838,3 +1838,5 @@ body,#app{background:#f7f7f8}
 #app .today-grid .today-row small{font-size:11px}
 #app .today-grid .today-row button{font-size:11px;padding:5px 7px}
 @media(max-width:760px){#app .control-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#app .today-grid{grid-template-columns:minmax(0,1fr)}#app .today-grid .today-row button{min-height:36px}}
+
+#app .daily-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}#app .daily-review .panel{padding:12px;margin:0}#app .daily-review h2{font-size:14px;margin:0 0 8px}#app .daily-review .today-row{padding:8px 0}#app .daily-review .panel:last-child{grid-column:1/-1}#app .daily-review small{color:#65686d} @media(max-width:760px){#app .daily-review{grid-template-columns:minmax(0,1fr)}}
