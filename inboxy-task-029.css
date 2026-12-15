@@ -1,0 +1,26 @@
+html body #detail.task-dialog{height:auto!important;min-height:0!important;max-height:calc(100dvh - 48px)!important;width:min(640px,calc(100vw - 24px))!important;margin:auto!important;padding:0!important;display:none}
+html body #detail.task-dialog[open]{display:flex!important;flex-direction:column}
+html body #detail.task-dialog .dialog-head{flex:none;padding:12px 20px!important;min-height:0!important}
+html body #detail.task-dialog .dialog-body{flex:0 1 auto!important;min-height:0!important;height:auto!important;overflow:auto;padding:16px 20px!important}
+html body #detail.task-dialog .dialog-footer{flex:none;padding:12px 20px!important;margin:0!important}
+html body #detail.task-dialog .task-workspace{display:block!important;min-height:0!important}
+html body #detail.task-dialog :is(.work-brief,.work-steps,.task-summary){min-height:0!important;height:auto!important;gap:8px!important}
+html body #detail.task-dialog .task-summary{display:flex!important;flex-direction:column}
+html body #detail.task-dialog .task-title-value strong{font-size:24px!important;font-weight:600!important;letter-spacing:-.025em}
+html body #detail.task-dialog .task-value button{min-height:0!important;padding:6px 0!important}
+html body #detail.task-dialog .task-value small{font-size:11px!important}
+html body #detail.task-dialog .task-value strong{font-size:14px}
+html body #detail.task-dialog .task-action-brief:has(.is-empty){background:transparent!important;border:0!important;padding:0!important}
+html body #detail.task-dialog .task-value.is-empty button{display:flex!important;align-items:center;gap:8px;color:var(--ui-muted)!important}
+html body #detail.task-dialog .task-value.is-empty button small{display:none}
+html body #detail.task-dialog .task-value.is-empty button strong{font-weight:400!important;color:var(--ui-muted)!important}
+html body #detail.task-dialog .task-summary-pair{gap:6px!important;margin:4px 0!important}
+html body #detail.task-dialog .task-shortcut-bar{gap:5px!important;margin:0!important;padding:4px 0!important}
+html body #detail.task-dialog .task-shortcut{border-radius:999px!important;min-height:32px!important}
+html body #detail.task-dialog .quick-more{margin:0!important;padding:0!important;min-height:0!important}
+html body #detail.task-dialog .quick-more>summary{padding:10px 0!important;font-size:13px!important;min-height:0!important}
+html body #detail.task-dialog .work-steps{margin-top:8px!important}
+html body #detail.task-dialog .task-tools .quick-more>summary{padding:6px 10px!important}
+html body #detail.task-dialog .task-created{margin:0!important}
+html body #detail.task-dialog [data-edit-wait]{align-self:flex-start;font-size:12px!important}
+@media(max-width:600px){html body #detail.task-dialog{max-height:calc(100dvh - 16px)!important;width:calc(100vw - 16px)!important}html body #detail.task-dialog .dialog-body{padding:12px 16px!important}}
