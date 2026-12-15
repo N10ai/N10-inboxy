@@ -1,0 +1,61 @@
+/* Shared floating controls and dark palette */
+#app #theme-toggle{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent}
+#app #theme-toggle:hover{background:#8882}
+#app .briefing-prompt,#app .inline-capture:not([hidden]){box-shadow:0 8px 30px #0000000b!important}
+#app .selection-bar,#app .mail-bulk-bar{position:sticky;bottom:16px;z-index:5;border-radius:16px;background:#fffffff2;backdrop-filter:blur(16px);box-shadow:0 8px 32px #0002;padding:10px}
+html[data-inboxy-theme=dark]{color-scheme:dark;background:#181818;--ink:#ededed;--paper:#212121;--surface:#292929;--line:#383838;--muted:#aaa;--accent:#ededed;--green:#ededed}
+html[data-inboxy-theme=dark] :is(body,#app,#detail){color:#ededed!important;background:#181818!important;--control-ink:#ededed;--control-line:#3a3a3a;--control-muted:#aaa;--control-focus:#aaa;--border:#393939;--muted:#aaa;--green:#ededed}
+html[data-inboxy-theme=dark] #app :is(.shell,.main,.content,.topbar){background:#212121!important;color:#ededed!important;border-color:#343434!important}
+html[data-inboxy-theme=dark] #app .sidebar{background:#181818!important;color:#ddd!important;border-color:#303030!important}
+html[data-inboxy-theme=dark] #app .sidebar :is(button,strong,label,.workspace,.count){color:#cfcfcf!important}
+html[data-inboxy-theme=dark] #app .sidebar .nav button.active{background:#333!important;color:white!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) :is(.panel,.card,.operation-card,.stat,.table-wrap,.inline-capture,.mail-body,.mail-list,.mail-row,.column,.segments,.workspace-filters,.dialog-body,.dialog-head,.dialog-footer,.briefing-prompt,.copilot-launch,.note,.quick-more,.selection-bar,.mail-bulk-bar,.glass-dock,.demo){background:#262626!important;color:#ededed!important;border-color:#393939!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) :is(input,select,textarea){background:#303030!important;color:#e9e9e9!important;border-color:#414141!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) button:hover{background:#414141!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) :is(button.primary,#mail-compose,.prompt-arrow){background:#ededed!important;color:#222!important;border-color:#ededed!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) :is(h1,h2,h3,strong,.card-open,.task-title-value){color:#ededed!important}
+html[data-inboxy-theme=dark] :is(#app,#detail) :is(small,.muted,.mail-preview,.ref,.customer,.release-marker){color:#aaa!important}
+html[data-inboxy-theme=dark] #app .mail-row.selected{background:#383838!important}
+html[data-inboxy-theme=dark] #app .operation-card .overdue-pill{background:#492c2c!important;color:#ffb7b7!important}
+html[data-inboxy-theme=dark] #detail.task-dialog :is(.shipment-timing,.task-next-value>button,.task-assignment select){background:#303030!important;color:#eee!important}
+html[data-inboxy-theme=dark] #detail{border-color:#424242!important;box-shadow:0 24px 80px #0008!important}
+html[data-inboxy-theme=dark] #detail::backdrop{background:#0008!important}
+html[data-inboxy-theme=dark] #app :is(.today-row,.mail-select-row,.briefing-next .today-row){border-color:#383838!important}
+html[data-inboxy-theme=dark] #app .briefing-links button{background:#292929!important}
+html[data-inboxy-theme=dark] #app .briefing-prompt{box-shadow:0 8px 30px #0003!important}
+html[data-inboxy-theme=dark] #app .selection-bar{background:#292929ed!important}
+
+/* Explicit surface roles: no blanket button backgrounds */
+html[data-inboxy-theme=dark] #app .operator-inbox .mail-select-row,
+html[data-inboxy-theme=dark] #app .mail-select-row{background:#212121!important;border-color:#383838!important;box-shadow:none!important}
+html[data-inboxy-theme=dark] #app .operator-inbox .mail-row{background:transparent!important;color:#eee!important}
+html[data-inboxy-theme=dark] #app .operator-inbox .mail-row.selected,
+html[data-inboxy-theme=dark] #app .mail-select-row.mail-selected{background:#303030!important}
+html[data-inboxy-theme=dark] #app .mail-row time{color:#aaa!important}
+html[data-inboxy-theme=dark] #app .mail-quick-task{background:transparent!important;color:#ddd!important;border:1px solid #444!important}
+html[data-inboxy-theme=dark] #app .sidebar .nav button,
+html[data-inboxy-theme=dark] #app .sidebar .nav .sidebar-action{background:transparent!important;border-color:transparent!important;color:#ddd!important;box-shadow:none!important}
+html[data-inboxy-theme=dark] #app .sidebar .nav button:hover,
+html[data-inboxy-theme=dark] #app .sidebar .nav button.active{background:#303030!important;color:#fff!important}
+html[data-inboxy-theme=dark] #app .sidebar .nav label{color:#aaa!important}
+html[data-inboxy-theme=dark] #app .column-head{color:#ddd!important;background:transparent!important}
+html[data-inboxy-theme=dark] #app .operation-card .card-move select{background:#303030!important;color:#eee!important;border-color:#444!important}
+html[data-inboxy-theme=dark] #app .operation-card :is(.card-open,.group-chip,.card-bottom button){background:transparent!important;color:#ddd!important}
+html[data-inboxy-theme=dark] #app .operation-card :is(.card-signals,.task-created,.card-move){color:#aaa!important}
+html[data-inboxy-theme=dark] #app .drop-placeholder{background:transparent!important;border-color:#444!important;color:#aaa!important}
+html[data-inboxy-theme=dark] #app .segments button{background:transparent!important;color:#aaa!important;border-color:transparent!important}
+html[data-inboxy-theme=dark] #app .segments button.active{background:#414141!important;color:white!important}
+html[data-inboxy-theme=dark] #app .briefing-links button{color:#ddd!important;border-color:#444!important}
+html[data-inboxy-theme=dark] #app .briefing-prompt{color:#bbb!important}
+html[data-inboxy-theme=dark] #app .topbar button{color:#ddd!important;background:transparent!important}
+html[data-inboxy-theme=dark] #app .mail-select-row input[type=checkbox]{accent-color:#ddd;color-scheme:dark}
+html[data-inboxy-theme=dark] #app .column{background:#252525!important}
+html[data-inboxy-theme=dark] #app .operation-card{background:#292929!important;border-color:#383838!important}
+html[data-inboxy-theme=dark] #app .sidebar{border-right:0!important}
+#app .sidebar .nav button{border-radius:9px!important}
+#app .sidebar .nav .sidebar-action{border:0!important;background:transparent!important}
+#app .sidebar .nav button:not(.active){box-shadow:none!important}
+#app .sidebar-cap strong{font-size:21px!important;letter-spacing:-.045em}
+#app .briefing-prompt{min-height:100px;align-items:flex-end!important}
+#app .briefing-prompt>span:first-child{align-self:flex-start}
+@media(min-width:761px){#app .shell{grid-template-rows:60px minmax(0,1fr)!important;align-items:start!important}#app .sidebar{grid-row:2!important;align-self:stretch!important;top:60px!important;margin:0!important}#app .main{grid-row:2!important;min-width:0!important}}
