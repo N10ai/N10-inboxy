@@ -1,0 +1,31 @@
+/* Component surfaces and text: explicit contrast in both themes. */
+html body :is(#app,#detail) .customer-picker>summary,html body :is(#app,#detail) .capture-quick-field,html body #detail :is(.task-action-brief,.checklist-item,.task-shortcut-editor,.task-tools .quick-more>summary),html body #app :is(.conversation-header .actions,.mail-more>summary,.mail-more .actions){background:var(--ui-raised)!important;background-image:none!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;box-shadow:none!important;border-radius:10px!important}
+html body #detail .task-action-brief{padding:12px!important;min-height:0!important;border-left:1px solid var(--ui-line)!important}
+html body #detail .task-action-brief .task-next-value>button{background:transparent!important;padding:0!important;min-height:32px!important}
+html body #detail .task-action-brief #finish-next-step{color:var(--ui-text)!important;background:var(--ui-hover)!important;margin-top:8px}
+html body #detail .checklist-item{display:flex;align-items:center;gap:10px;padding:10px!important;margin:6px 0!important}
+html body #detail .checklist-item .checklist-copy{flex:1;min-width:0}
+html body #detail .checklist-item .checklist-copy strong{color:var(--ui-text)!important;font-size:14px!important;font-weight:500!important}
+html body #detail .checklist-item :is(.checklist-next-label,.milestone-note,.milestone-dates){color:var(--ui-muted)!important}
+html body #detail .checklist-shortcuts button{color:var(--ui-text)!important;background:transparent!important}
+html body #detail .shipment-progress{appearance:none;height:4px!important;border:0;background:var(--ui-line)!important;border-radius:10px;overflow:hidden}
+html body #detail .shipment-progress::-webkit-progress-bar{background:var(--ui-line)}
+html body #detail .shipment-progress::-webkit-progress-value{background:var(--ui-action)}
+html body #detail .shipment-progress::-moz-progress-bar{background:var(--ui-action)}
+html body #detail.task-dialog{width:min(760px,calc(100vw - 32px))!important;max-height:calc(100dvh - 48px)!important;overflow:auto}
+html body #detail.task-dialog .task-summary{gap:10px!important}
+html body #detail.task-dialog .task-tools .quick-more>summary{display:inline-flex;padding:7px 12px!important;min-height:32px}
+html body #app .conversation-header .actions{position:sticky;top:0;z-index:2;padding:6px!important;gap:4px}
+html body #app .conversation-header .actions button:not(.primary){color:var(--ui-text)!important}
+html body #app .mail-message{background:var(--ui-bg)!important;color:var(--ui-text)!important;border-color:var(--ui-line)!important}
+html body #app .mail-message pre{background:transparent!important;color:var(--ui-text)!important;font-family:inherit!important;font-size:14px!important;line-height:1.65!important;opacity:1!important;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+html body #app .mail-message summary time{color:var(--ui-muted)!important}
+html body #app .mail-body{padding:20px!important}
+html body #app .conversation-header h2{font-size:20px!important;font-weight:550!important;line-height:1.35}
+html body #app #inline-capture .capture-quick-field{display:flex;flex-direction:column;align-items:stretch;gap:5px;background:transparent!important;border:0!important;padding:0!important}
+html body #app #inline-capture .capture-quick-field :is(input,select){max-width:none!important;width:100%;min-height:36px!important}
+html body #app #inline-capture .capture-submit-group{border-top:1px solid var(--ui-line);margin-top:18px;padding-top:14px;display:flex;justify-content:flex-end;gap:8px}
+html body #app #inline-capture .capture-template-bar{align-items:end!important}
+html body #app .sidebar hr{border-color:var(--ui-line)!important}
+html body :is(#app,#detail) :is(button,summary):focus-visible{outline:2px solid var(--ui-muted)!important;outline-offset:2px}
+@media(max-width:760px){html body #app .mail-body{padding:12px!important}html body #detail.task-dialog{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}html body #detail .checklist-item{flex-wrap:wrap}}
