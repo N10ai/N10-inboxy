@@ -1791,3 +1791,33 @@ body,#app{background:#f7f7f8}
  #app .operation-card :is(.card-owner,.card-due){min-height:34px}
 }
 @media(prefers-reduced-motion:reduce){#app *,#detail *{animation:none!important;transition:none!important}}
+
+/* Capture studio: one focused surface, not a full-page form. */
+#app .inline-capture:not([hidden]){padding:14px;border:1px solid #d9dadd;border-radius:12px;box-shadow:0 6px 22px #17181b0c;background:#fff;display:grid;gap:10px}
+#app .capture-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#app .capture-heading strong{font-size:15px;letter-spacing:-.025em}
+#app .capture-heading small{font-size:11px;color:#686b70}
+#app .capture-row{gap:7px;align-items:end}
+#app .capture-row>input{font-size:15px;font-weight:600;min-height:42px;background:#f7f7f8;border:1px solid #e4e4e7;padding:9px 11px}
+#app .capture-template-bar{display:flex;align-items:center;gap:6px;margin:0;flex-wrap:wrap}
+#app .capture-quick-field{display:flex;align-items:center;gap:5px;font-size:11px;color:#65686d;border:1px solid #e4e4e7;border-radius:7px;padding:3px 6px;background:#fafafa}
+#app .capture-quick-field :is(input,select){border:0;background:transparent;min-height:30px;padding:3px;font-size:12px;max-width:135px}
+#app .capture-template-bar .customer-picker{margin:0;min-width:0}
+#app .capture-template-bar .customer-picker summary{font-size:12px;min-height:36px;padding:8px;border:1px solid #e4e4e7;border-radius:7px}
+#app .capture-submit{background:#e64b32;border-color:#e64b32;color:#fff;white-space:nowrap}
+#app .capture-submit:hover{background:#c83b25}
+#app .capture-extras{margin:0;border-top:1px solid #eee;padding-top:4px}
+#app .inline-capture .check-row{padding:4px 0;font-size:12px}
+#app .inline-capture .capture-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:760px){
+ #app .inline-capture:not([hidden]){display:flex;flex-direction:column;align-items:stretch;padding:11px;gap:9px}
+ #app .capture-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #app .capture-row>input{grid-column:1/-1;font-size:16px}
+ #app .capture-submit-group{grid-column:1/-1;display:flex}
+ #app .capture-submit{flex:1;min-height:44px}
+ #app .capture-template-bar{display:flex;flex-wrap:wrap}
+ #app .capture-template-bar .capture-template{width:auto;flex:1 1 110px}
+ #app .capture-quick-field{flex:1 1 110px;justify-content:space-between}
+ #app .capture-quick-field :is(input,select){font-size:16px;min-width:0;max-width:125px}
+ #app .capture-template-bar .customer-picker{flex:1 1 100%}
+}
