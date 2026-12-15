@@ -204,6 +204,7 @@ const captureDraft=currentComposer&&{
  workflow:currentComposer.elements.workflow.value,
  customer:currentComposer.elements.customerChoice.value,
  description:currentComposer.elements.description.value,
+ quickValues:['capturePriority','captureDue','captureRef','captureCustomerRef'].map(key=>currentComposer.elements[key]?.value),
  detailsOpen:currentComposer.querySelector('.capture-extras').open,
  suggestions:currentComposer.elements.applySuggestions?.checked,
  dates:currentComposer.elements.applySuggestedDates?.checked,
@@ -262,6 +263,7 @@ $('#app').innerHTML=`<div class="shell ${sidebarCompact?'sidebar-compact':''}"><
   if(TEAMS.includes(captureDraft.group))composer.elements.group.value=captureDraft.group;
   if(USERS.includes(captureDraft.member))composer.elements.member.value=captureDraft.member;
   composer.elements.description.value=captureDraft.description;
+  ['capturePriority','captureDue','captureRef','captureCustomerRef'].forEach((key,i)=>{if(composer.elements[key]&&captureDraft.quickValues?.[i]!==undefined)composer.elements[key].value=captureDraft.quickValues[i];});
   composer.querySelector('.capture-extras').open=captureDraft.detailsOpen;
   if(composer.elements.applySuggestions){
    composer.elements.applySuggestions.checked=captureDraft.suggestions;
@@ -1226,6 +1228,7 @@ function composerHTML(email){
  const defaultMember=(email?mailActionDraft?.owner:'')||(scope==='My next actions'?myOwner():owner);
  const member=USERS.includes(defaultMember)?defaultMember:'Unassigned';
  return `<form id="inline-capture" class="inline-capture" data-context="${esc(email?.id||'workspace')}" ${email||captureOpen?'':'hidden'}>
+  <div class="capture-heading"><strong>${email?'Turn email into task':'New task'}</strong><small>${email?'Email and attachments stay linked':'Capture now, refine later'}</small></div>
   <div class="capture-row">
    <input name="title" aria-label="New task title" maxlength="180" required placeholder="Shipment ref or task title" value="${esc((email?(mailActionDraft?.title||email.subject):'').slice(0,180))}">
    <label class="capture-group"><span>Group</span><select name="group" ${TEAMS.length?'':'disabled'}>${TEAMS.length?options(TEAMS,group):'<option>No groups</option>'}</select></label>
@@ -1235,11 +1238,11 @@ function composerHTML(email){
     <button class="primary capture-submit" type="submit">${email&&inboxFilter==='Inbox'?'Create & next':'Add task'}</button>
    </div>
   </div>
-  <div class="capture-template-bar">${workflowPicker(true)}</div>
+  <div class="capture-template-bar">${workflowPicker(true)}<label class="capture-quick-field">Priority<select name="capturePriority">${options(priorities,'Normal')}</select></label><label class="capture-quick-field">Due<input name="captureDue" type="date"></label>${customerPicker(email?mailActionDraft?.clientId||'':'',{composer:true})}</div>
   <details class="capture-extras">
-   <summary>Customer or description</summary>
+   <summary>More details · references, notes, timing</summary>
    <div class="capture-options">
-    ${customerPicker('',{composer:true})}
+    <label class="field">Internal reference<input name="captureRef" maxlength="120" value="${esc(email?mailActionDraft?.ourReference:'')}"></label><label class="field">Customer reference<input name="captureCustomerRef" maxlength="120" value="${esc(email?mailActionDraft?.customerReference:'')}"></label>
     <label class="field full">Description<textarea name="description" aria-label="Task description" rows="2" maxlength="4000" placeholder="What needs to be done?"></textarea></label>
    </div>
   </details>
@@ -1263,6 +1266,7 @@ function bindComposer(email){
  });
  bindWorkflow(form);
  bindCustomerPicker(form,()=>{});
+ form.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();form.requestSubmit();}});
  if(email&&mailActionDraft?.owner)form.elements.group.onchange=()=>{
   const member=form.elements.member;
   if(form.elements.group.value!==mailActionDraft.team&&member.selectedOptions[0]?.defaultSelected)member.value='Unassigned';
@@ -1279,12 +1283,16 @@ function bindComposer(email){
    if(element.type!=='datetime-local'||form.elements.applySuggestedDates?.checked)confirmed[key]=element.value;
   }
   const group=data.get('group');
-  const task=newTaskRecord({title,team:group,description:data.get('description').trim(),workflow:data.get('workflow'),owner:data.get('member'),shipmentId:email?'':operationFilter,taskType:typeFilter||suggestTaskType(title,state.taskTypes),...confirmed});
+  if(data.get('captureDue'))confirmed.due=data.get('captureDue');
+  confirmed.ourReference=data.get('captureRef')||confirmed.ourReference||'';
+  confirmed.customerReference=data.get('captureCustomerRef')||confirmed.customerReference||'';
+  const task=newTaskRecord({title,team:group,description:data.get('description').trim(),workflow:data.get('workflow'),owner:data.get('member'),priority:data.get('capturePriority'),shipmentId:email?'':operationFilter,taskType:typeFilter||suggestTaskType(title,state.taskTypes),...confirmed});
   if(email&&draft?.requestKey){
    if(state.tasks.some(item=>item.requestKey===draft.requestKey))return toast('This request already has a task.');
    task.requestKey=draft.requestKey;
   }
   if(form.elements.customerChoice.value){task.clientId=form.elements.customerChoice.value;task.customer='';}
+  if(data.get('capturePriority')!=='Normal')task.priorityOverride=true;
   state.tasks.push(task);addWorkflowSteps(task,steps);
   if(email){
    addMailLink(email,task.id);captureEmailId='';mailActionDraft=null;
