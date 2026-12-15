@@ -1,0 +1,30 @@
+/* Workspace interaction layout: floating capture, document-style task editor, responsive reading. */
+html body #app .page-workspace #inline-capture:not([hidden]){position:fixed!important;z-index:40;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 32px))!important;max-height:calc(100dvh - 48px);overflow:auto;margin:0!important;padding:22px!important;box-shadow:0 0 0 100vmax #0006,var(--ui-shadow)!important;border-radius:24px!important}
+html body #app #inline-capture .capture-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+html body #app #inline-capture .capture-heading strong{display:block;font-size:20px;font-weight:550;letter-spacing:-.03em}
+html body #app #inline-capture .capture-heading small{display:block;margin-top:4px}
+html body #app #inline-capture .capture-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;align-items:end}
+html body #app #inline-capture input[name=title]{grid-column:1/-1;font-size:17px!important;min-height:52px!important;background:transparent!important}
+html body #app #inline-capture .capture-submit-group{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+html body #app #inline-capture .capture-template-bar{display:flex!important;flex-wrap:wrap;align-items:end;gap:12px!important;margin-top:16px}
+html body #app #inline-capture .capture-extras{border-top:1px solid var(--ui-line);margin-top:16px;padding-top:12px}
+html body #app #inline-capture .capture-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html body #app #inline-capture .capture-options .full{grid-column:1/-1}
+html body #detail.task-dialog .task-workspace{gap:22px!important}
+html body #detail.task-dialog .task-summary{display:flex;flex-direction:column;gap:12px}
+html body #detail.task-dialog .task-title-value>button{font-size:26px!important;line-height:1.25!important;font-weight:550!important;text-align:left;padding:0!important}
+html body #detail.task-dialog .task-summary-pair{display:flex;flex-wrap:wrap;gap:8px}
+html body #detail.task-dialog .task-shortcut-bar{display:flex;flex-wrap:wrap;gap:6px}
+html body #detail.task-dialog .task-shortcut-bar button{background:var(--ui-raised)!important;padding:6px 10px!important}
+html body #detail.task-dialog .task-checklist summary{font-size:15px;font-weight:550;padding:12px 0}
+html body #detail.task-dialog .task-section summary{padding:10px 0;color:var(--ui-muted);font-weight:500}
+html body #app .operation-card .card-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+html body #app .operation-card .card-open{white-space:normal!important}
+html body #app .operation-card .card-open h3{overflow-wrap:anywhere}
+html body #app .mail-preview{line-height:1.5!important}
+html body #app .mail-row{min-width:0;line-height:1.45}
+html body #app .mail-quick-task{opacity:.8}
+html body #app .mail-select-row:hover .mail-quick-task,html body #app .mail-quick-task:focus-visible{opacity:1;background:var(--ui-raised)!important}
+html body #app .sidebar .nav button{justify-content:flex-start;gap:10px}
+html body #app .sidebar .nav button .count{margin-left:auto}
+@media(max-width:760px){html body #app .page-workspace #inline-capture:not([hidden]){top:auto!important;bottom:12px;transform:translateX(-50%);width:calc(100vw - 24px)!important;max-height:calc(100dvh - 28px);padding:16px!important}html body #app #inline-capture .capture-options{grid-template-columns:1fr}html body #detail.task-dialog .task-title-value>button{font-size:22px!important}}
