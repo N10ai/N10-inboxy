@@ -991,7 +991,7 @@ function todayHTML(){
   const items=risks.get(t.shipmentId)||new Set();items.add(t.id);risks.set(t.shipmentId,items);
  }
  const gaps=new Set([...overdue,...noFollow,...unowned,...unplanned,...followups,...replies,...blocked].map(t=>t.id));
- return `<div class="control-summary"><div><small>Unprocessed email</small><strong>${inbox}</strong><button id="today-open-inbox">Process inbox →</button></div><div><small>Overdue</small><strong>${overdue.length}</strong></div><div><small>Follow-ups due</small><strong>${followups.length}</strong></div><div><small>New replies</small><strong>${replies.length}</strong></div></div><div class="today-grid">
+ return `<section class="copilot-launch"><div><small>INBOXY INTELLIGENCE</small><h2>What needs your attention today?</h2><p>Ask about deadlines, pending replies, shipments or priorities.</p></div><button id="open-copilot" type="button">✦ Ask Inboxy</button></section><div class="control-summary"><div><small>Unprocessed email</small><strong>${inbox}</strong><button id="today-open-inbox">Process inbox →</button></div><div><small>Overdue</small><strong>${overdue.length}</strong></div><div><small>Follow-ups due</small><strong>${followups.length}</strong></div><div><small>New replies</small><strong>${replies.length}</strong></div></div><div class="today-grid">
   <section class="panel"><h2>Overdue <small>${overdue.length}</small></h2>${rows(overdue,t=>fmt(deadline(t)))}</section>
   <section class="panel"><h2>Waiting without reminder <small>${noFollow.length}</small></h2>${rows(noFollow,()=> 'Follow-up required',t=>waitingActions(t,threads))}</section>
   <section class="panel"><h2>Unassigned work <small>${unowned.length}</small></h2>${rows(unowned,()=> 'No responsible person',t=>`<button data-today-assign="${esc(t.id)}">Assign</button>`)}</section>
@@ -1005,7 +1005,28 @@ function todayHTML(){
   <section class="panel"><h2>Waiting <small>${waiting.length}</small></h2>${rows(waiting,t=>t.followUp?fmt(t.followUp):'No follow-up set',t=>waitingActions(t,threads))}</section>
  </div><div class="daily-review"><section class="panel"><h2>Next actions <small>${next.length}</small></h2>${rows(next,t=>[nextAction(t),deadline(t)?fmt(deadline(t)):''].filter(Boolean).join(' · '),t=>`<button data-review-reply-task="${esc(t.id)}">Open task</button>`)}</section><section class="panel"><h2>Shipment radar <small>${risks.size}</small></h2>${[...risks].map(([id,items])=>`<div class="today-row"><div><strong>${esc(shipment(id)?.reference||id)}</strong><small>${items.size} task(s) need attention</small></div><button data-shipment="${esc(id)}">Open operation</button></div>`).join('')||'<p class="muted">No shipment risks detected by current rules.</p>'}</section><section class="panel"><h2>End-of-day review</h2><p>${gaps.size} distinct tasks need review · ${inbox} unprocessed conversations</p><small>Review outstanding exceptions before finishing. This does not verify unsynced mail.</small></section></div>`;
 }
+function openCopilot(){
+ openDialog('Inboxy Copilot',`<section class="copilot-chat"><div id="copilot-history" aria-live="polite"><h2>How can I help with your operation?</h2><p>Ask about active tasks, follow-ups and deadlines. Selected workspace task details are shared with OpenAI.</p></div><div class="copilot-prompts">${['What should I prioritize today?','Which shipments are at risk?','Who needs a follow-up?','What might I be forgetting?'].map(q=>'<button type="button">'+esc(q)+'</button>').join('')}</div><form id="copilot-form"><textarea name="question" required maxlength="1000" rows="2" placeholder="Ask anything about your work…"></textarea><button class="primary" type="submit">Ask ↑</button></form><small>Read-only · AI may miss details. Verify critical deadlines.</small></section>`);
+ const form=$('#copilot-form'),history=$('#copilot-history');
+ document.querySelectorAll('.copilot-prompts button').forEach(b=>b.onclick=()=>{form.elements.question.value=b.textContent;form.requestSubmit();});
+ form.onsubmit=async e=>{
+  e.preventDefault();const question=form.elements.question.value.trim();if(!question)return;
+  const button=form.querySelector('button');button.disabled=true;
+  const q=document.createElement('p');q.className='copilot-question';q.textContent=question;history.append(q);
+  const answer=document.createElement('div');answer.className='copilot-answer';answer.textContent='Reviewing your workspace…';history.append(answer);
+  const active=state.tasks.filter(t=>t.status!=='Completed');
+  const tasks=active.slice().sort((a,b)=>(deadline(a)?dueTime(deadline(a)):Infinity)-(deadline(b)?dueTime(deadline(b)):Infinity)).slice(0,60).map(t=>({id:t.id,title:String(t.title||'').slice(0,180),owner:t.owner,team:t.team,status:t.status,priority:t.priority,deadline:deadline(t),followUp:t.followUp,waitingFor:String(t.waitingFor||'').slice(0,180),shipment:shipment(t.shipmentId)?.reference,blocked:blockedBy(t,state.tasks).length>0}));
+  try{
+   const {data,error}=await client.functions.invoke('inboxy-ai',{body:{action:'copilot',workspace:cloud.workspace.id,question,snapshot:{asOf:new Date().toISOString(),totalActive:active.length,included:tasks.length,tasks}}});
+   if(error||!data?.body)throw Error(data?.error||error?.message||'No answer returned');
+   answer.textContent=data.body;
+   for(const id of data.taskIds||[]){const task=tasks.find(t=>t.id===id);if(!task)continue;const link=document.createElement('button');link.type='button';link.textContent=task.title;link.onclick=()=>taskDetail(id);answer.append(link);}
+   form.elements.question.value='';
+  }catch(e){answer.textContent='Copilot unavailable: '+e.message;}finally{button.disabled=false;history.scrollTop=history.scrollHeight;}
+ };
+}
 function bindToday(){
+ $('#open-copilot')?.addEventListener('click',openCopilot);
  document.querySelectorAll('[data-review-reply-task]').forEach(button=>button.onclick=()=>taskDetail(button.dataset.reviewReplyTask));
  $('#today-open-inbox')?.addEventListener('click',()=>{page='inbox';inboxFilter='Inbox';mailReading=false;mailQuery='';render();});
  bindWaitingActions($('#app'));
