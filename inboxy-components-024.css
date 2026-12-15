@@ -1,0 +1,47 @@
+/* Shared component contract. Theme tokens apply to dialogs outside #app too. */
+:root{--ui-bg:#fff;--ui-panel:#fafafa;--ui-raised:#f4f4f5;--ui-hover:#ededee;--ui-line:#e2e2e4;--ui-text:#222;--ui-muted:#707078;--ui-action:#222;--ui-on-action:#fff;--ui-danger:#a33f3f;--ui-shadow:0 12px 40px #00000014}
+html[data-inboxy-theme=dark]{--ui-bg:#212121;--ui-panel:#262626;--ui-raised:#303030;--ui-hover:#383838;--ui-line:#424242;--ui-text:#ececec;--ui-muted:#aaa;--ui-action:#eee;--ui-on-action:#222;--ui-danger:#ffaaaa;--ui-shadow:0 12px 40px #0006}
+html body :is(#app,#detail){font-size:14px;color:var(--ui-text)!important;--accent:var(--ui-action);--control-ink:var(--ui-text);--control-line:var(--ui-line)}
+html body :is(#app,#detail) :is(button,input,select,textarea){font-family:inherit!important;font-size:13px;letter-spacing:0;box-shadow:none!important;text-shadow:none!important}
+html body :is(#app,#detail) button{min-height:32px;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;color:var(--ui-text)!important;font-weight:450!important}
+html body :is(#app,#detail) button:hover{background:var(--ui-hover)!important}
+html body :is(#app,#detail) :is(button.primary,#mail-compose,.home-send){background:var(--ui-action)!important;color:var(--ui-on-action)!important;border-color:transparent!important;font-weight:550!important}
+html body :is(#app,#detail) :is(button.primary,#mail-compose,.home-send):hover{opacity:.86}
+html body :is(#app,#detail) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--ui-raised)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;border-radius:10px!important;min-height:36px;padding:8px 11px;font-weight:400!important}
+html body :is(#app,#detail) :is(input,textarea)::placeholder{color:var(--ui-muted)!important;opacity:1}
+html body :is(#app,#detail) :is(input,textarea,select,button):focus-visible{outline:2px solid var(--ui-muted)!important;outline-offset:2px}
+html body :is(#app,#detail) :is(input[type=checkbox],input[type=radio],progress){accent-color:var(--ui-action)}
+html body :is(#app,#detail) :is(.field,.capture-quick-field,.capture-group){color:var(--ui-muted)!important;font-size:12px;font-weight:450!important;gap:6px}
+html body :is(#app,#detail) :is(.segments,.settings-tabs,.toolbar .segments){background:var(--ui-raised)!important;border:0!important;border-radius:12px!important;padding:3px!important;box-shadow:none!important}
+html body :is(#app,#detail) :is(.segments,.settings-tabs) button{background:transparent!important;border:0!important;color:var(--ui-muted)!important;padding:7px 12px!important}
+html body :is(#app,#detail) :is(.segments,.settings-tabs) button.active{background:var(--ui-bg)!important;color:var(--ui-text)!important;box-shadow:0 1px 4px #0001!important}
+html body #app :is(.operation-card,.card,.panel,.auth-card){background:var(--ui-panel)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;border-radius:14px!important;box-shadow:none!important}
+html body #app .operation-card{display:flex!important;flex-direction:column;gap:6px!important;padding:12px!important;min-height:0!important;height:auto!important;margin-bottom:8px!important}
+html body #app .operation-card :is(.card-open,.group-chip,.card-owner,.card-due,.drag-handle){padding:0!important;min-height:24px!important;background:transparent!important;border:0!important;text-align:left}
+html body #app .operation-card .card-open h3{font-size:14px!important;font-weight:500!important;line-height:1.45!important;margin:0!important}
+html body #app .operation-card :is(.card-bottom,.card-signals,.card-context,.customer){margin:0!important;min-height:0!important;color:var(--ui-muted)!important;font-size:11px!important}
+html body #app .operation-card .card-move select{min-height:26px!important;padding:3px 7px!important;font-size:11px!important;background:var(--ui-raised)!important;color:var(--ui-text)!important;border:0!important}
+html body #app .operation-card .overdue-pill{color:var(--ui-danger)!important;background:transparent!important;border:1px solid var(--ui-line)!important}
+html body #app .column{background:transparent!important;border:0!important;padding:8px!important}
+html body #app :is(.column-head,.group-board-heading){color:var(--ui-text)!important;font-weight:500!important}
+html body #app :is(.mail-select-row,.mail-list,.operator-inbox){background:var(--ui-bg)!important;border-color:var(--ui-line)!important}
+html body #app .mail-row{background:transparent!important;border:0!important}
+html body #app .mail-row:hover,html body #app .mail-row.selected{background:var(--ui-hover)!important}
+html body #detail{background:var(--ui-bg)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;border-radius:22px!important;box-shadow:var(--ui-shadow)!important;max-height:calc(100dvh - 32px)!important}
+html body #detail :is(.dialog-head,.dialog-body,.dialog-footer){background:var(--ui-bg)!important;color:var(--ui-text)!important;border-color:var(--ui-line)!important}
+html body #detail .dialog-head{padding:14px 20px!important}
+html body #detail .dialog-head h2{font-size:14px!important;font-weight:500!important}
+html body #detail .dialog-head [data-close]{width:34px;height:34px;border-radius:50%!important;padding:0!important}
+html body #detail .dialog-body{padding:18px 22px!important}
+html body #detail .dialog-footer{padding:12px 20px!important;gap:8px}
+html body #detail :is(.quick-more,.task-checklist,.work-steps,.work-brief){background:transparent!important;border-color:var(--ui-line)!important;box-shadow:none!important}
+html body #detail :is(.task-property-chips,.task-property-fields,.task-assignment){gap:6px!important}
+html body #detail :is(.shipment-timing,.task-wait-summary,.task-reply-callout,.task-next-value>button){background:var(--ui-raised)!important;color:var(--ui-text)!important;border:0!important;border-radius:12px!important}
+html body #detail :is(.check-row,.template-steps,.completed-steps){background:transparent!important;border-color:var(--ui-line)!important;color:var(--ui-text)!important}
+html body :is(#app,#detail) :is(.customer-picker-panel,.command-menu,.inline-capture:not([hidden])){background:var(--ui-bg)!important;color:var(--ui-text)!important;border:1px solid var(--ui-line)!important;border-radius:18px!important;box-shadow:var(--ui-shadow)!important}
+html body :is(#app,#detail) :is(.muted,small,.ref,.mail-preview){color:var(--ui-muted)!important}
+html body #app .home-ai-composer textarea{background:transparent!important;border:0!important;padding:0!important}
+html body #app .home-ai-actions .home-send{border-radius:50%!important}
+html body #app .sidebar .nav button.active{background:var(--ui-hover)!important;color:var(--ui-text)!important}
+html body #app .briefing-next .today-row{border-color:var(--ui-line)!important}
+@media(max-width:760px){html body #detail .dialog-body{padding:14px!important}html body #detail .dialog-footer{padding:10px 14px!important}html body :is(#app,#detail) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){font-size:16px!important}}
