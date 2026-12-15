@@ -982,6 +982,15 @@ function todayHTML(){
  const upcoming=due.filter(t=>!overdue.includes(t));
  const blocked=list.filter(t=>blockedBy(t,state.tasks).length);
  const inbox=inboxCount();
+ const actionable=list.filter(t=>t.status!=='Waiting'&&!blocked.includes(t)&&isBoardTask(t));
+ const rank=t=>overdue.includes(t)?0:upcoming.includes(t)?1:t.priority==='Urgent'?2:followups.includes(t)?3:t.priority==='High'?4:5;
+ const next=actionable.sort((a,b)=>rank(a)-rank(b)||(deadline(a)?dueTime(deadline(a)):Infinity)-(deadline(b)?dueTime(deadline(b)):Infinity)).slice(0,8);
+ const risks=new Map();
+ for(const t of [...overdue,...upcoming.filter(t=>blocked.includes(t)||t.status==='Waiting'),...noFollow]){
+  if(!t.shipmentId)continue;
+  const items=risks.get(t.shipmentId)||new Set();items.add(t.id);risks.set(t.shipmentId,items);
+ }
+ const gaps=new Set([...overdue,...noFollow,...unowned,...unplanned,...followups,...replies,...blocked].map(t=>t.id));
  return `<div class="control-summary"><div><small>Unprocessed email</small><strong>${inbox}</strong><button id="today-open-inbox">Process inbox →</button></div><div><small>Overdue</small><strong>${overdue.length}</strong></div><div><small>Follow-ups due</small><strong>${followups.length}</strong></div><div><small>New replies</small><strong>${replies.length}</strong></div></div><div class="today-grid">
   <section class="panel"><h2>Overdue <small>${overdue.length}</small></h2>${rows(overdue,t=>fmt(deadline(t)))}</section>
   <section class="panel"><h2>Waiting without reminder <small>${noFollow.length}</small></h2>${rows(noFollow,()=> 'Follow-up required',t=>waitingActions(t,threads))}</section>
@@ -994,7 +1003,7 @@ function todayHTML(){
   <section class="panel"><h2>Follow up <small>${followups.length}</small></h2>${rows(followups,t=>fmt(t.followUp),t=>t.status==='Waiting'?waitingActions(t,threads):`<button data-today-snooze="${esc(t.id)}">Snooze</button>`)}</section>
   <section class="panel"><h2>Due in next 24 hours <small>${upcoming.length}</small></h2>${rows(upcoming,t=>fmt(deadline(t)))}</section>
   <section class="panel"><h2>Waiting <small>${waiting.length}</small></h2>${rows(waiting,t=>t.followUp?fmt(t.followUp):'No follow-up set',t=>waitingActions(t,threads))}</section>
- </div>`;
+ </div><div class="daily-review"><section class="panel"><h2>Next actions <small>${next.length}</small></h2>${rows(next,t=>[nextAction(t),deadline(t)?fmt(deadline(t)):''].filter(Boolean).join(' · '),t=>`<button data-review-reply-task="${esc(t.id)}">Open task</button>`)}</section><section class="panel"><h2>Shipment radar <small>${risks.size}</small></h2>${[...risks].map(([id,items])=>`<div class="today-row"><div><strong>${esc(shipment(id)?.reference||id)}</strong><small>${items.size} task(s) need attention</small></div><button data-shipment="${esc(id)}">Open operation</button></div>`).join('')||'<p class="muted">No shipment risks detected by current rules.</p>'}</section><section class="panel"><h2>End-of-day review</h2><p>${gaps.size} distinct tasks need review · ${inbox} unprocessed conversations</p><small>Review outstanding exceptions before finishing. This does not verify unsynced mail.</small></section></div>`;
 }
 function bindToday(){
  document.querySelectorAll('[data-review-reply-task]').forEach(button=>button.onclick=()=>taskDetail(button.dataset.reviewReplyTask));
