@@ -1295,7 +1295,7 @@ function bindComposer(email){
   const target=form.querySelector('#ai-capture-result');ai.disabled=true;target.textContent='Analyzing email…';
   try{
    const {data,error}=await client.functions.invoke('inboxy-ai',{body:{action:'analyze',workspace:cloud.workspace.id,email:email.id}});
-   if(error||data?.error)throw Error(data?.error||error.message);
+   if(error||data?.error){let message=data?.error||error.message;try{message=(await error.context.json()).error||message;}catch{}throw Error(message);}
    if(!form.isConnected)return;
    target.innerHTML='<p>'+esc(data.summary)+'</p>'+data.actions.map((action,i)=>'<button type="button" data-ai-action="'+i+'">'+esc(action)+'</button>').join('')+'<p class="muted">'+esc([data.reference,data.deadlineText,...data.risks].filter(Boolean).join(' · '))+'</p>';
    target.querySelectorAll('[data-ai-action]').forEach(b=>b.onclick=()=>{
@@ -1310,7 +1310,7 @@ function bindComposer(email){
     if(duplicates.length){const warning=document.createElement('p');warning.textContent='Possible existing task: '+duplicates.map(t=>t.title).join(', ')+'. Review before creating.';target.append(warning);}
     toast('Suggestion applied · review before creating');
    });
-  }catch(e){target.textContent='AI unavailable. Continue with manual capture.';}finally{ai.disabled=false;}
+  }catch(e){target.textContent='AI unavailable: '+e.message+' You can continue with manual capture.';}finally{ai.disabled=false;}
  };
  bindWorkflow(form);
  bindCustomerPicker(form,()=>{});
