@@ -1821,3 +1821,20 @@ body,#app{background:#f7f7f8}
  #app .capture-quick-field :is(input,select){font-size:16px;min-width:0;max-width:125px}
  #app .capture-template-bar .customer-picker{flex:1 1 100%}
 }
+
+/* Daily operational exceptions */
+#app .control-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#app .control-summary>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:#fff;border:1px solid #e3e4e7;border-radius:8px;padding:12px}
+#app .control-summary small{color:#65686d;font-size:11px}
+#app .control-summary strong{font-size:28px;line-height:1.1;font-weight:650;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#app .control-summary>div:nth-child(2) strong{color:#b72f1b}
+#app .control-summary button{font-size:11px;padding:4px 7px;min-height:28px}
+#app .today-grid{gap:10px;align-items:start}
+#app .today-grid .panel{padding:12px;margin:0}
+#app .today-grid .panel h2{font-size:14px;letter-spacing:-.02em;margin:0 0 8px}
+#app .today-grid .panel h2 small{font-size:11px;color:#65686d;margin-left:5px}
+#app .today-grid .today-row{padding:8px 0;gap:8px}
+#app .today-grid .today-row strong{font-size:12px}
+#app .today-grid .today-row small{font-size:11px}
+#app .today-grid .today-row button{font-size:11px;padding:5px 7px}
+@media(max-width:760px){#app .control-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#app .today-grid{grid-template-columns:minmax(0,1fr)}#app .today-grid .today-row button{min-height:36px}}
