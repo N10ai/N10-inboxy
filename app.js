@@ -834,7 +834,7 @@ function inboxHTML(){
  const threads=conversations().filter(thread=>{
   if(thread.latest.deletedAt||inboxFilter==='Trash')return Boolean(thread.latest.deletedAt)&&inboxFilter==='Trash'&&(!query||thread.messages.some(m=>[m.from,m.subject,m.body].join(' ').toLowerCase().includes(query)));
   const archived=metadata[thread.key]?.latestId===thread.latest.id;
-  if(inboxFilter==='Archived'? !archived : archived)return false;
+  if(inboxFilter!=='All mail'&&(inboxFilter==='Archived'? !archived : archived))return false;
   if(['Inbox','Unlinked'].includes(inboxFilter)&&thread.taskIds.length)return false;
   if(inboxFilter==='Linked'&&!thread.taskIds.length)return false;
   return !query||thread.messages.some(m=>[m.from,m.subject,m.body].join(' ').toLowerCase().includes(query));
@@ -845,10 +845,10 @@ function inboxHTML(){
  const reviewTasks=thread?emailUpdateCandidates(thread):[];
  const cutoff=thread?cutoffCase(thread):null;
  const match=thread&&inboxFilter!=='Trash'&&!thread.taskIds.length?suggestedMailTask(thread):null;
- const toolbar=`<div class="inbox-toolbar">
+ const toolbar=`<div class="inbox-toolbar"><button id="mail-compose" class="primary">＋ Compose</button>
   <input type="search" id="mail-search" aria-label="Search email" placeholder="Search email" value="${esc(mailQuery)}">
-  <select id="mail-folder" aria-label="Mailbox folder">${options(['Inbox','Linked','Archived','Trash'],inboxFilter)}</select><button id="mail-select-mode" aria-pressed="${mailSelecting}">${mailSelecting?'Cancel':'Select'}</button>
-  <span id="inbox-sync-state" class="muted" role="status"></span>
+  <select id="mail-folder" aria-label="Mailbox folder">${options(['Inbox','All mail','Linked','Archived','Trash'],inboxFilter)}</select><button id="mail-select-mode" aria-pressed="${mailSelecting}">${mailSelecting?'Cancel':'Select'}</button>
+  <span id="inbox-sync-state" class="muted" role="status"></span><small class="mail-shortcuts">J/K Navigate · T Task · R Reply · A Archive · / Search</small>
  </div>`;
  const selectedCount=threads.filter(item=>selectedThreads.has(item.key)).length;
  const list=threads.map(item=>`<div class="mail-select-row ${mailSelecting?'mail-selection-mode':''} ${selectedThreads.has(item.key)?'mail-selected':''}"><input type="checkbox" data-select-mail="${esc(item.key)}" aria-label="Select ${esc(item.latest.subject)}" ${selectedThreads.has(item.key)?'checked':''}><button class="mail-row ${item===thread?'selected':''}" data-email="${esc(item.latest.id)}">
@@ -857,8 +857,8 @@ function inboxHTML(){
   <span class="mail-preview">${esc(String(item.latest.body||'').replace(/\s+/g,' ').trim().slice(0,150))}</span>
   ${item.taskIds.length?`<span class="mail-row-meta">${item.taskIds.length} linked</span>`:''}
  </button>${inboxFilter==='Inbox'&&!mailSelecting?`<button class="mail-quick-task" type="button" data-quick-task="${esc(item.latest.id)}" aria-label="Create task from ${esc(item.latest.subject)}" title="Create task">${controlIcon('plus')}<span>Task</span></button>`:''}</div>`).join('');
- return `${e?`<button id="mail-back">${controlIcon('back')} Back to inbox</button>`:toolbar}${!e&&(mailSelecting||selectedCount)?`<div class="actions selection-bar mail-bulk-bar"><label><input type="checkbox" id="select-mail" ${threads.length&&threads.every(item=>selectedThreads.has(item.key))?'checked':''}> Select visible</label><span>${selectedCount} selected</span>${inboxFilter!=='Trash'?`<button id="bulk-email-archive" ${selectedCount?'':'disabled'}>${inboxFilter==='Archived'?'Unarchive':'Archive'}</button>`:''}<button id="bulk-mail-action" ${selectedCount?'':'disabled'}>${inboxFilter==='Trash'?'Restore selected':'Move selected to Trash'}</button></div>`:''}<div class="mail operator-inbox ${e?'mail-reader':'mail-index'}">
-  ${e?'':`<div class="mail-list">${list||'<p class="empty">No conversations match.</p>'}</div>`}
+ return `${toolbar}${e?`<button id="mail-back">${controlIcon('back')} Back to inbox</button>`:''}${!e&&(mailSelecting||selectedCount)?`<div class="actions selection-bar mail-bulk-bar"><label><input type="checkbox" id="select-mail" ${threads.length&&threads.every(item=>selectedThreads.has(item.key))?'checked':''}> Select visible</label><span>${selectedCount} selected</span>${inboxFilter!=='Trash'?`<button id="bulk-email-archive" ${selectedCount?'':'disabled'}>${inboxFilter==='Archived'?'Unarchive':'Archive'}</button>`:''}<button id="bulk-mail-action" ${selectedCount?'':'disabled'}>${inboxFilter==='Trash'?'Restore selected':'Move selected to Trash'}</button></div>`:''}<div class="mail operator-inbox ${e?'mail-reader':'mail-index'}">
+  <div class="mail-list">${list||'<p class="empty">No conversations match.</p>'}</div>
   ${e?`<section class="mail-body" data-reader="${esc(e.id)}" aria-label="Conversation"><header class="conversation-header">
    <span class="muted">${thread.messages.length} ${thread.messages.length===1?'message':'messages'}</span>
    <h2>${esc(e.subject)}</h2>
@@ -884,15 +884,24 @@ function inboxHTML(){
   </section>`:''}
  </div>${!e&&state.drafts.length?`<details class="quick-more mailbox-drafts"><summary>Saved drafts · ${state.drafts.length}</summary>${state.drafts.map(d=>`<div class="panel"><strong>${esc(d.subject)}</strong><p class="muted">${esc(d.to)} · ${esc(fmt(d.date))}</p><p style="white-space:pre-wrap">${esc(d.body)}</p>${!d.emailId||state.emails.some(e=>e.id===d.emailId)?`<button data-resume-draft="${esc(d.id)}">Continue draft</button>`:''}</div>`).join('')}</details>`:''}`;
 }
+document.addEventListener('keydown',event=>{
+ if(page!=='inbox'||$('#detail')?.open||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.repeat||event.target?.closest?.('input,textarea,select,button,[contenteditable]')||captureEmailId)return;
+ const key=event.key.toLowerCase();
+ const buttons=[...document.querySelectorAll('[data-email]')];
+ const index=buttons.findIndex(b=>b.dataset.email===selectedEmail);
+ if(key==='j'||key==='k'){const next=buttons[index<0?0:Math.max(0,Math.min(buttons.length-1,index+(key==='j'?1:-1)))];if(next){event.preventDefault();next.click();}}
+ else {const target=({'r':'#email-reply','t':'#email-task','a':'#email-archive','c':'#mail-compose','/':'#mail-search','escape':'#mail-back'})[key];const button=target&&$(target);if(button){event.preventDefault();if(key==='/')button.focus();else button.click();}}
+});
 function bindInbox(){
  const search=$('#mail-search');
+ $('#mail-compose')?.addEventListener('click',()=>draftReply(null,undefined,'',{subject:''}));
  const thread=conversations().find(item=>item.latest.id===$('[data-reader]')?.dataset.reader);
  const e=thread?.latest;
  if(thread)bindCutoffReviews($('#app'),[thread]);
  if(search)search.oninput=()=>{
   mailQuery=search.value;render();$('#mail-search').focus();
  };
- $('#mail-folder')?.addEventListener('change',event=>{inboxFilter=event.target.value;selectedThreads.clear();render();});
+ $('#mail-folder')?.addEventListener('change',event=>{inboxFilter=event.target.value;selectedThreads.clear();mailReading=false;captureEmailId='';mailActionDraft=null;render();});
  $('#mail-select-mode')?.addEventListener('click',()=>{mailSelecting=!mailSelecting;selectedThreads.clear();render();});
  $('#mail-back')?.addEventListener('click',()=>{mailReading=false;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:mailListScroll,behavior:'instant'});});
  document.querySelectorAll('[data-email]').forEach(button=>button.onclick=()=>{mailListScroll=window.scrollY;selectedEmail=button.dataset.email;mailReading=true;captureEmailId='';mailActionDraft=null;render();window.scrollTo({top:0,behavior:'instant'});});
@@ -1021,7 +1030,7 @@ function draftReply(emailId,draft,prefill,config={}){
  const taskUpdateId=draft?.taskUpdateId||config.taskUpdateId;
  if(email?.connectionId&&cloud.workspace)return connectedReply(email,draft,prefill,taskUpdateId);
  const subject=draft?.subject||(email?(/^re:/i.test(email.subject)?email.subject:'Re: '+email.subject):config.subject);
- openDialog(taskUpdateId?'Review customer update':'Draft a reply',
+ openDialog(taskUpdateId?'Review customer update':email?'Draft a reply':'Compose email',
   `<form id="reply-form" class="form-grid"><label class="field full">To<input name="to" type="email" required value="${esc(draft?.to||emailRecipient(email))}"></label><label class="field full">Subject<input name="subject" required value="${esc(subject)}"></label><label class="field full">Message<textarea name="body" rows="10" required>${esc(draft?.body??prefill)}</textarea></label></form>`,
   `<button type="submit" form="reply-form">Save draft</button><button id="open-mail" type="button" class="primary">Open in email app</button>`);
  const form=$('#reply-form');
