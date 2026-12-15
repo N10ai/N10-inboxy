@@ -1303,6 +1303,11 @@ function bindComposer(email){
     form.elements.capturePriority.value=data.priority;
     if(!form.elements.description.value)form.elements.description.value=data.summary;
     if(data.reference&&!form.elements.captureCustomerRef.value)form.elements.captureCustomerRef.value=data.reference;
+    const matches=state.shipments.filter(item=>item.reference&&exactReferenceIn(data.reference||'',item.reference));
+    const operationField=form.querySelector('[data-suggested-field="shipmentId"]');
+    if(matches.length===1&&operationField&&!operationField.value){operationField.value=matches[0].id;const clientField=form.querySelector('[data-suggested-field="clientId"]');if(clientField&&!clientField.value)clientField.value=matches[0].clientId||'';}
+    const duplicates=state.tasks.filter(t=>t.status!=='Completed'&&t.title.trim().toLowerCase()===form.elements.title.value.trim().toLowerCase()&&(matches.length===1?t.shipmentId===matches[0].id:(email.taskIds||[]).includes(t.id)));
+    if(duplicates.length){const warning=document.createElement('p');warning.textContent='Possible existing task: '+duplicates.map(t=>t.title).join(', ')+'. Review before creating.';target.append(warning);}
     toast('Suggestion applied · review before creating');
    });
   }catch(e){target.textContent='AI unavailable. Continue with manual capture.';}finally{ai.disabled=false;}
