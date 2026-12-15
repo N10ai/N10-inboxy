@@ -1473,6 +1473,30 @@ function deleteGroupDialog(id){
 
 const mailboxCursors=new Map();
 let mailboxStatusCache;
+let autoMailBusy=false,autoMailLast=0,autoMailError='';
+async function autoMailRefresh(){
+ if(autoMailBusy||!appReady||!cloud.workspace||cloud.pending||cloud.failed||document.hidden||$('#detail').open||captureOpen||captureEmailId||document.activeElement?.matches('input,textarea,select,[contenteditable]'))return;
+ if(Date.now()-autoMailLast<120000)return;
+ autoMailBusy=true;autoMailLast=Date.now();
+ const root=$('#app');
+ try{
+  const status=await mailAction('status');
+  if(cloud.pending||cloud.failed||$('#detail').open||captureOpen||captureEmailId||document.activeElement?.matches('input,textarea,select,[contenteditable]'))return;
+  const accounts=status.connections.filter(c=>c.user_id===cloud.user.id);
+  if(!accounts.length)return;
+  root.inert=true;
+  for(const account of accounts){
+   if(cloud.pending||cloud.failed)break;
+   await mailAction('sync',{connection:account.id});
+  }
+  autoMailError='';mailboxStatusCache=null;
+  await refreshCloud(loadCloudState);
+  if(page==='inbox')showInboxSync();
+ }catch(error){autoMailError=error.message;const label=$('#inbox-sync-state');if(label)label.textContent='Auto-sync failed · use Sync to retry';}
+ finally{root.inert=false;autoMailBusy=false;}
+}
+setInterval(autoMailRefresh,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoMailRefresh();});
 async function showInboxSync(){
  const label=$('#inbox-sync-state'),button=$('#inbox-sync');
  if(!label||!button)return;
@@ -1487,7 +1511,7 @@ async function showInboxSync(){
   if(!button.isConnected)return;
   const accounts=result.connections.filter(c=>c.user_id===cloud.user.id);
   const last=accounts.map(c=>c.last_sync).filter(Boolean).sort().at(-1);
-  label.textContent=last?'Last sync '+fmt(last):accounts.length?'Ready to sync':'Connect your mailbox';
+  label.textContent=autoMailError?'Auto-sync failed · retry manually':last?'Last sync '+fmt(last)+' · auto refresh':accounts.length?'Ready to sync':'Connect your mailbox';
   button.disabled=false;
   button.onclick=()=>{
    if(!accounts.length){settingsTab='Connections';page='settings';render();return;}
@@ -1507,7 +1531,7 @@ async function renderMailPanel(){
  if(!cloud.workspace){target.innerHTML='<p>Sign in to connect Gmail or Microsoft 365/Outlook and import messages into a shared workspace.</p><button id="mail-signin">Sign in →</button>';$('#mail-signin').onclick=()=>location.reload();return;}
  target.innerHTML='<p class="muted">Checking your mailbox connections…</p>';
  try{const result=await mailAction('status');if(!target.isConnected)return;
- target.innerHTML=`<p class="muted">Import inbox messages, create tasks and reply from the original conversation. Imported messages are visible to everyone in this workspace. Attachments and background sync are not included yet.</p><div class="mail-connections">${Object.entries(result.providers).map(([key,p])=>`<section class="mail-provider"><span class="eyebrow">${key==='gmail'?'GOOGLE':'MICROSOFT'}</span><h3>${esc(p.label)}</h3><span class="badge">${p.configured?'Ready to connect':'Provider setup needed'}</span>${result.connections.filter(c=>c.provider===key).map(c=>`<div class="mail-account"><strong>${esc(c.email)}</strong><small>${c.user_id===cloud.user.id?'Your mailbox':'Connected by a teammate'} · ${c.last_sync?'Last sync '+esc(fmt(c.last_sync)):'Not synced yet'}</small><div class="actions">${c.user_id===cloud.user.id?`<button data-mail-sync="${c.id}">Sync inbox</button>${mailboxCursors.get(c.id)?`<button data-mail-older="${c.id}">Load older</button>`:''}`:''}${c.user_id===cloud.user.id||['owner','admin'].includes(cloud.role)?`<button data-mail-disconnect="${c.id}">Disconnect</button>`:''}</div></div>`).join('')}<div class="actions" style="margin-top:18px"><button data-mail-connect="${key}" ${p.configured?'':'disabled'}>＋ Connect account</button><button data-mail-setup="${key}">Setup guide</button></div></section>`).join('')}</div><p id="mail-feedback" class="mail-feedback" role="status"></p>`;
+ target.innerHTML=`<p class="muted">Import inbox messages, create tasks and reply from the original conversation. Imported messages are visible to everyone in this workspace. Automatic refresh runs while Inboxy is open and idle. Use manual sync to retry or load older messages.</p><div class="mail-connections">${Object.entries(result.providers).map(([key,p])=>`<section class="mail-provider"><span class="eyebrow">${key==='gmail'?'GOOGLE':'MICROSOFT'}</span><h3>${esc(p.label)}</h3><span class="badge">${p.configured?'Ready to connect':'Provider setup needed'}</span>${result.connections.filter(c=>c.provider===key).map(c=>`<div class="mail-account"><strong>${esc(c.email)}</strong><small>${c.user_id===cloud.user.id?'Your mailbox':'Connected by a teammate'} · ${c.last_sync?'Last sync '+esc(fmt(c.last_sync)):'Not synced yet'}</small><div class="actions">${c.user_id===cloud.user.id?`<button data-mail-sync="${c.id}">Sync inbox</button>${mailboxCursors.get(c.id)?`<button data-mail-older="${c.id}">Load older</button>`:''}`:''}${c.user_id===cloud.user.id||['owner','admin'].includes(cloud.role)?`<button data-mail-disconnect="${c.id}">Disconnect</button>`:''}</div></div>`).join('')}<div class="actions" style="margin-top:18px"><button data-mail-connect="${key}" ${p.configured?'':'disabled'}>＋ Connect account</button><button data-mail-setup="${key}">Setup guide</button></div></section>`).join('')}</div><p id="mail-feedback" class="mail-feedback" role="status"></p>`;
  target.querySelectorAll('[data-mail-connect]').forEach(b=>b.onclick=()=>connectMailbox(b.dataset.mailConnect));
  target.querySelectorAll('[data-mail-setup]').forEach(b=>b.onclick=()=>mailSetup(b.dataset.mailSetup,result.providers[b.dataset.mailSetup]));
  target.querySelectorAll('[data-mail-sync]').forEach(b=>b.onclick=()=>syncMailbox(b.dataset.mailSync));
@@ -1524,9 +1548,10 @@ function connectMailbox(provider){
  $('#mail-cancel').onclick=()=>$('#detail').close();$('#mail-authorize').onclick=async e=>{e.target.disabled=true;try{if(cloud.pending||cloud.failed)throw Error('Finish saving or export unsaved changes before connecting a mailbox.');const result=await mailAction('start',{provider});location.assign(result.url);}catch(err){toast(err.message);e.target.disabled=false;}};
 }
 async function syncMailbox(connection,older=false){
+ if(autoMailBusy)return toast('Automatic mailbox refresh in progress.');
  if(cloud.pending||cloud.failed)return toast('Finish saving or export unsaved changes before syncing.');
  const root=$('#app');root.inert=true;openDialog('Syncing inbox','<p>Importing a batch of messages. Your existing task links are preserved.</p>');
- try{const result=await mailAction('sync',{connection,...(older?{cursor:mailboxCursors.get(connection)}:{})});mailboxCursors.set(connection,result.nextCursor);mailboxStatusCache=null;$('#detail').close();page='inbox';await refreshCloud(loadCloudState);render();toast(`${result.processed} messages refreshed.${result.nextCursor?' Load older is available in Connections & data.':''}`);}catch(e){$('#detail').close();toast(e.message);}finally{root.inert=false;}
+ try{const result=await mailAction('sync',{connection,...(older?{cursor:mailboxCursors.get(connection)}:{})});mailboxCursors.set(connection,result.nextCursor);autoMailError='';mailboxStatusCache=null;$('#detail').close();page='inbox';await refreshCloud(loadCloudState);render();toast(`${result.processed} messages refreshed.${result.nextCursor?' Load older is available in Connections & data.':''}`);}catch(e){$('#detail').close();toast(e.message);}finally{root.inert=false;}
 }
 function disconnectMailbox(connection){
  openDialog('Disconnect mailbox','<p>Stop Inboxy from syncing or sending through this account. Previously imported messages and task references stay in this workspace. You can also revoke Inboxy in your email provider’s account settings.</p>','<button id="mail-keep">Cancel</button><button class="danger" id="mail-remove">Disconnect</button>');
