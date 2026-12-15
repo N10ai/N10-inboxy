@@ -1645,3 +1645,42 @@ body::before { background: none; }
  #app .status-board .phone-board-empty{display:block;padding:.3rem .5rem;color:var(--control-muted);font-size:.85rem}
  #app .status-board .operation-card,#app .group-board .operation-card{min-width:0;padding:.7rem}
 }
+
+/* Dense operational cards and rapid mail triage */
+#app .column-cards{display:grid;gap:5px}
+#app .operation-card,#app .status-board .operation-card,#app .group-board .operation-card{
+ display:grid;gap:3px;padding:7px 9px;border-radius:9px;border-top-width:2px;
+ background:#fff;box-shadow:0 1px 3px #0000000c;min-height:0;
+}
+#app .operation-card .card-context{margin:0;min-height:0;line-height:1}
+#app .operation-card .ref{font-size:10px;line-height:1.15}
+#app .operation-card .card-open{padding:0;margin:0;min-height:0;text-align:left}
+#app .operation-card h3{font-size:13px;line-height:1.25;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#app .operation-card .customer{margin:0;font-size:11px;line-height:1.2}
+#app .operation-card .group-chip{min-height:0;padding:0 2px}
+#app .operation-card :is(.task-email-subject,.task-created,.board-description,.handoff-work,.next-action){display:none}
+#app .operation-card .card-signals{gap:5px;margin:0;padding:0;font-size:10px;line-height:1.15}
+#app .operation-card .badge{padding:1px 4px;font-size:10px;line-height:1.2}
+#app .operation-card .badge.Normal,#app .operation-card .badge.Low{display:none}
+#app .operation-card .card-bottom{padding:0;margin:0;border:0;gap:4px}
+#app .operation-card :is(.card-owner,.card-due){padding:2px 0;min-height:23px;font-size:11px;line-height:1.2}
+#app .operation-card .avatar{width:19px;height:19px;font-size:8px}
+#app .operation-card .card-move{margin:0;padding:0;background:transparent;border:0}
+#app .operation-card .card-move>span{display:none}
+#app .operation-card .card-move select{min-height:24px;padding:2px 5px;font-size:11px;border-radius:5px}
+#app .operation-card .blocked-line{margin:0;padding:2px 0;font-size:11px;line-height:1.2}
+#app .compact-reply{font-weight:700;color:#222}
+#app .operator-inbox.mail-index .mail-list{gap:0;border:1px solid #ddd;border-radius:10px;overflow:hidden;background:#fff}
+#app .operator-inbox.mail-index .mail-select-row{border:0;border-bottom:1px solid #e5e5e5;border-radius:0;box-shadow:none;background:#fff}
+#app .operator-inbox.mail-index .mail-select-row:last-child{border-bottom:0}
+#app .operator-inbox.mail-index .mail-row{padding:7px 10px;gap:2px;min-height:0}
+#app .operator-inbox .mail-row small{margin:0;font-size:11px;line-height:1.2}
+#app .operator-inbox.mail-index .mail-row strong{font-size:13px;line-height:1.25;-webkit-line-clamp:1}
+#app .operator-inbox .mail-preview{font-size:11px;line-height:1.25;max-width:100%;display:block}
+#app .conversation-header .actions{position:sticky;top:0;z-index:2;background:#fff;padding:5px 0;gap:5px;flex-wrap:wrap}
+#app .conversation-header .actions>button{min-height:36px}
+@media(max-width:760px){
+ #app .operation-card :is(.card-owner,.card-due){min-height:30px}
+ #app .operation-card .card-move select{min-height:32px}
+ #app .operator-inbox.mail-index .mail-row{padding:8px}
+}
