@@ -857,16 +857,17 @@ function nextInboxMessage(exclude){
 }
 function emailBodyHTML(message){
  if(!message.htmlBody)return '<pre class="email-plain">'+esc(message.body||'')+'</pre>';
- const doc=new DOMParser().parseFromString(String(message.htmlBody),'text/html');
+ const template=document.createElement('template');template.innerHTML=String(message.htmlBody);const doc={body:template.content};
  const allowed=new Set('a b strong i em u s p div span br hr table thead tbody tfoot tr td th ul ol li blockquote pre code h1 h2 h3 h4 h5 h6 center font'.split(' '));
  for(const node of [...doc.body.querySelectorAll('*')]){
-  if(!allowed.has(node.localName)){if(['script','style','iframe','object','embed','svg','math','form','img','link','meta','base','video','audio'].includes(node.localName))node.remove();else node.replaceWith(...node.childNodes);continue;}
+  if(node.namespaceURI!=='http://www.w3.org/1999/xhtml'){node.remove();continue;}
+  if(!allowed.has(node.localName)){if(['script','style','iframe','object','embed','svg','math','form','img','link','meta','base','video','audio','template','noscript'].includes(node.localName))node.remove();else node.replaceWith(...node.childNodes);continue;}
   const href=node.getAttribute('href');const colspan=node.getAttribute('colspan');const rowspan=node.getAttribute('rowspan');
   for(const attr of [...node.attributes])node.removeAttribute(attr.name);
   if(node.localName==='a'&&href&&/^(https?:|mailto:)/i.test(href.trim())){node.setAttribute('href',href.trim());node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer');}
   for(const [key,value] of [['colspan',colspan],['rowspan',rowspan]])if(value&&/^\d{1,2}$/.test(value))node.setAttribute(key,value);
  }
- return '<div class="email-rich">'+doc.body.innerHTML+'</div>';
+ return '<div class="email-rich">'+template.innerHTML+'</div>';
 }
 function inboxHTML(){
  const metadata=personalState('inbox-view'),query=mailQuery.trim().toLowerCase();
