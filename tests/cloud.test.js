@@ -52,6 +52,7 @@ test('FTZ filter includes admissions and their steps, and the reference is searc
  const {dom,w,snapshot}=await app(true);
  try {
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const create=(title,workflow='')=>{
    doc.querySelector('#new-task').click();
    const form=doc.querySelector('#inline-capture');
@@ -86,6 +87,7 @@ test('custom FTZ steps are used for new tasks and follow-up queue isolates activ
  const {dom,w,snapshot}=await app(true);
  try {
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const submit=form=>form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   doc.querySelector('#customize-ftz').click();
   assert.equal(doc.querySelector('h1').textContent,'Workspace settings');
@@ -290,6 +292,7 @@ test('transport template creates a checklist and task card reveals one inline ed
  const {dom,w,snapshot}=await app(true,{groups:[{id:'ops',name:'Ops',description:'',members:[]},{id:'warehouse',name:'Warehouse',description:'',members:[]}]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const form=doc.querySelector('#inline-capture');
   for(const name of ['Air Import','Air Export','Ocean Import','Ocean Export','Drayage']){
    assert.ok([...form.elements.workflow.options].some(option=>option.value===name));
@@ -372,6 +375,7 @@ test('Ocean Export checklist saves independent scheduled dates, cutoffs and note
  const {dom,w,snapshot}=await app(true);
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const capture=doc.querySelector('#inline-capture');
   const submit=form=>form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   capture.elements.title.value='Ocean export OE-75';
@@ -425,6 +429,7 @@ test('a completed checklist step can be unchecked and reopens its completed pare
  const {dom,w,snapshot}=await app(true);
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const submit=form=>form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   const capture=doc.querySelector('#inline-capture');
   capture.elements.title.value='AE 1052';
@@ -460,7 +465,7 @@ test('Groups board puts cards in their group columns and shows completion in eac
   create('AE 1052');
   doc.querySelector('[data-team="Warehouse"]').click();
   create('PU 741');
-  doc.querySelector('[data-view="Groups"]').click();
+  {const picker=doc.querySelector('#extra-task-view');picker.value='Groups';picker.dispatchEvent(new w.Event('change'));}
   const column=name=>doc.querySelector('.group-board [aria-label="'+name+'"]');
   assert.match(column('Ops').textContent,/AE 1052/);
   assert.match(column('Warehouse').textContent,/PU 741/);
@@ -479,6 +484,7 @@ test('checklist steps inherit their group even with an assigned member and only 
  const {dom,w,snapshot}=await app(true,{groups,people:[{id:'operator',name:'Ana',email:'operator@example.invalid',role:'Admin'}]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const submit=form=>form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   const change=(select,value)=>{select.value=value;select.dispatchEvent(new w.Event('change'));};
   const cards=()=>[...doc.querySelectorAll('#task-results [data-task]')];
@@ -518,6 +524,7 @@ test('desktop-style selection archives without entering selection mode and task 
  const {dom,w}=await app(true,{emails:[mail]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   doc.querySelector('[data-page="inbox"]').click();
   const checkbox=doc.querySelector('[data-select-mail]');
   assert.equal(checkbox.hidden,false);
@@ -565,7 +572,7 @@ test('task capture has one entry point and keeps optional fields collapsed',asyn
   form.elements.member.value='Ana';
   form.elements.title.value='PU 200';
   form.elements.group.value='Warehouse';
-  doc.querySelector('[data-view="Groups"]').click();
+  {const picker=doc.querySelector('#extra-task-view');picker.value='Groups';picker.dispatchEvent(new w.Event('change'));}
   form=doc.querySelector('#inline-capture');
   assert.equal(form.elements.group.value,'Warehouse');
   assert.equal(form.elements.member.value,'Ana');
@@ -639,6 +646,7 @@ test('a waiting task keeps its owner and can draft a due follow-up in the linked
  const {dom,w,requests,snapshot}=await app(true,{tasks:[task],emails:[mail]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   doc.querySelector('.card-open').click();
   doc.querySelector('[data-edit-wait]').click();
   const form=doc.querySelector('#waiting-form');
@@ -673,6 +681,7 @@ test('linked email subject sits between the task title and customer and opens th
  const {dom,w}=await app(true,{tasks:[task],emails:[email]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   const card=doc.querySelector('.operation-card');
   const subject=card.querySelector('.task-email-subject');
   assert.equal(subject.previousElementSibling.textContent.trim(),task.title);
@@ -757,6 +766,7 @@ test('customer update previews only selected steps and customer-facing notes',as
  const {dom,w,requests}=await app(true,{tasks,emails:[mail]});
  try{
   const doc=w.document;
+   doc.querySelector('[data-view="Board"]')?.click();
   doc.querySelector('[data-task="parent"] .card-open').click();
   doc.querySelector('#task-customer-update').click();
   const form=doc.querySelector('#customer-update-form');
@@ -802,6 +812,7 @@ test('phone board selects a full-width status and retains it when the board rere
  try{
   const doc=w.document;
   doc.querySelector('#demo-mode').click();
+   doc.querySelector('[data-view="Board"]').click();
   const selected=()=>doc.querySelector('#status-board [data-phone-selected="true"]');
   const picker=doc.querySelector('#phone-board-status');
   assert.equal(selected().dataset.status,picker.value);
