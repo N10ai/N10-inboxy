@@ -17,15 +17,15 @@ export function gmailRecord(message,connection,id){
   if(part.filename && part.body?.attachmentId){
    attachments.push({name:part.filename,id:part.body.attachmentId,size:part.body.size||0});
   }else if(part.mimeType==='text/plain'&&part.body?.data)plain.push(decoded(part.body.data));
-  else if(part.mimeType==='text/html'&&part.body?.data)html.push(plainHTML(decoded(part.body.data)));
+  else if(part.mimeType==='text/html'&&part.body?.data)html.push(decoded(part.body.data));
   (part.parts||[]).forEach(walk);
  }
  if(message.payload)walk(message.payload);
  return {id,connectionId:connection,provider:'gmail',providerMessageId:message.id,threadId:message.threadId,
   internetMessageId:header('message-id'),replyTo:header('reply-to')||header('from'),from:header('from'),
-  subject:header('subject')||'(No subject)',body:(plain.join('\n')||html.join('\n')||message.snippet||'').slice(0,100000),
-  date:new Date(Number(message.internalDate)||Date.now()).toISOString(),taskId:null,attachments};
+  subject:header('subject')||'(No subject)',body:(plain.join('\n')||plainHTML(html.join('\n'))||message.snippet||'').slice(0,100000),
+  htmlBody:html.join('\n').slice(0,200000),date:new Date(Number(message.internalDate)||Date.now()).toISOString(),taskId:null,attachments};
 }
-export function outlookRecord(m,connection,id){const from=m.from?.emailAddress;return {id,connectionId:connection,provider:'outlook',providerMessageId:m.id,threadId:m.conversationId,internetMessageId:m.internetMessageId||'',replyTo:m.replyTo?.[0]?.emailAddress?.address||from?.address||'',from:from?.name?`${from.name} <${from.address}>`:from?.address||'',subject:m.subject||'(No subject)',body:(m.body?.contentType?.toLowerCase()==='html'?plainHTML(m.body.content):m.body?.content||m.bodyPreview||'').slice(0,100000),date:m.receivedDateTime||new Date().toISOString(),taskId:null};}
+export function outlookRecord(m,connection,id){const from=m.from?.emailAddress;return {id,connectionId:connection,provider:'outlook',providerMessageId:m.id,threadId:m.conversationId,internetMessageId:m.internetMessageId||'',replyTo:m.replyTo?.[0]?.emailAddress?.address||from?.address||'',from:from?.name?`${from.name} <${from.address}>`:from?.address||'',subject:m.subject||'(No subject)',body:(m.body?.contentType?.toLowerCase()==='html'?plainHTML(m.body.content):m.body?.content||m.bodyPreview||'').slice(0,100000),htmlBody:m.body?.contentType?.toLowerCase()==='html'?String(m.body.content||'').slice(0,200000):'',date:m.receivedDateTime||new Date().toISOString(),taskId:null};}
 export function safeAddress(s){const address=String(s||'').trim();if(!/^[^\s<>@,;\r\n]+@[^\s<>@,;\r\n]+\.[^\s<>@,;\r\n]+$/.test(address))throw Error('Use a valid recipient email address');return address;}
 export function gmailReply(original,to,subject,body){const headers=[`To: ${safeAddress(to)}`,`Subject: =?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(String(subject).slice(0,400))))}?=`,'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64'];if(/^<[^\r\n<>]+>$/.test(original.internetMessageId||'')){headers.push(`In-Reply-To: ${original.internetMessageId}`,`References: ${original.internetMessageId}`);}const encodedBody=btoa(binary(new TextEncoder().encode(body))).match(/.{1,76}/g)?.join('\r\n')||'';return base64url(new TextEncoder().encode(headers.join('\r\n')+'\r\n\r\n'+encodedBody));}
