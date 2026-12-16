@@ -279,7 +279,7 @@ const captureDraft=currentComposer&&{
  steps:[...currentComposer.querySelectorAll('[name=workflowStep]')].map(input=>input.checked),
 };
 const active=state.tasks.filter(t=>isBoardTask(t)&&t.status!=='Completed');
-$('#app').innerHTML=`<div class="shell page-${page} ${sidebarCompact?'sidebar-compact':''}"><header class="topbar"><div class="glass-welcome"><span class="avatar">N10</span><span>Welcome to <strong>inboxy.</strong><small>Your operations, connected.</small></span></div><input class="search" id="search" aria-label="Search tasks, customers, references" placeholder="Search workspace…" value="${esc(query)}"><div class="topbar-right">${notificationButton()}<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">${controlIcon(document.documentElement.dataset.inboxyTheme==='dark'?'sun':'moon')}</button><span class="release-marker" title="Inboxy frontend release 2026.12.16.3">v0.5.4</span><button id="quick-actions" type="button" title="Quick actions (Ctrl or Cmd K)" aria-label="Quick actions">${controlIcon('plus')}<span>Quick actions</span></button><span class="demo" data-cloud-status>${cloud.workspace?(cloud.failed?'Not saved · export before reload':cloud.pending?'Saving…':'Shared workspace'):'Local demo'}</span><button id="account-access" class="small">${cloud.workspace?'Account':'Sign in'}</button><span class="avatar">IA</span></div></header><div class="mobile-menu-scrim" aria-hidden="true"></div><aside class="sidebar" id="workspace-sidebar"><div class="sidebar-cap"><span class="sidebar-brand" aria-hidden="true">N10</span><strong>Inboxy</strong><button id="sidebar-toggle" type="button" title="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-label="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${!sidebarCompact}" aria-controls="sidebar-navigation">${controlIcon('panel')}</button><button id="mobile-menu-close" type="button" aria-label="Close workspace menu">${controlIcon('close')}</button></div><div class="logo">inboxy<b>↗</b><small>OPERATIONS, CONNECTED</small></div><div class="workspace">${esc(cloud.workspace?.name||'N10 Logistics')} <span>${cloud.workspace?'Shared operations workspace':'Operations workspace · Demo'}</span></div><nav id="sidebar-navigation" class="nav" aria-label="Workspace"><button id="sidebar-new-task" class="sidebar-action">${controlIcon('edit')}<span>Create</span></button><button id="sidebar-copilot">${controlIcon('sparkles')}<span>Assistant</span></button><label>WORKSPACE</label><button data-page="today" class="${page==='today'?'active':''}">${controlIcon('today')}<span>Today</span></button><button data-page="workspace" class="${page==='workspace'?'active':''}">${controlIcon('Board')} <span>Tasks</span><span class="count">${active.length}</span></button><button data-page="inbox" class="${page==='inbox'?'active':''}">${controlIcon('mail')} <span>Inbox</span><span class="count">${inboxCount()}</span></button><button data-page="operations" class="${page==='operations'?'active':''}">${controlIcon('Board')}<span>Operations</span><span class="count">${state.shipments.length}</span></button><button data-page="customers" class="${page==='customers'?'active':''}">${controlIcon('customer')} <span>Customers</span></button><button data-page="workload" class="${page==='workload'?'active':''}">${controlIcon('workload')} <span>Team workload</span></button>${sidebarGroups(active)}<label>WORKSPACE</label><button data-page="groups" class="${page==='groups'?'active':''}">${controlIcon('people')}<span>Groups & people</span></button><button data-page="settings" class="${page==='settings'?'active':''}">${controlIcon('sliders')} <span>Settings</span></button></nav><footer><span class="avatar">IA</span> ${esc(cloud.user?.email||'Ignacio')}<br><span>Keep every handoff visible.</span></footer></aside><main class="main"><div class="content"><div class="heading"><div><h1>${({today:'Today',workspace:team==='All teams'?'Operations inbox':team+' space',inbox:'Email inbox',operations:'Operations',customers:'Customers',workload:'Team workload',settings:'Workspace settings',groups:'Team & groups'})[page]}</h1><p class="muted">${({today:'New replies, deadlines, and follow-ups.',workspace:'',inbox:'',operations:'Shipments, linked tasks and customer commitments.',customers:'',workload:'Spot overloaded queues and rebalance the work.',settings:'Manage workflows, mailbox connections and workspace data.',groups:'Create your groups. Bring in your people. Give every request a home.'})[page]}</p></div><div class="actions">${page==='operations'?'<button id="new-shipment" class="primary">New operation</button>':''}${page==='groups'?'<button id="new-group">New group</button><button id="new-person">Add assignee</button><button id="team-access" class="primary">Team access</button>':''}${page==='inbox'&&!mailReading?`<button id="email-connections">Connections</button><button id="capture">Capture email</button>`:''}${['workspace','today'].includes(page)&&!(page==='workspace'&&captureOpen)?`<button class="primary" id="new-task" ${page==='workspace'?'aria-controls="inline-capture"':''}>${controlIcon('plus')} New task</button>`:''}</div></div>${page==='workspace'?`${composerHTML()}<div class="toolbar"><div class="segments">${['List','Board'].map(v=>`<button data-view="${v}" class="${view===v?'active':''}" aria-pressed="${view===v}">${controlIcon(v)}<span>${v}</span></button>`).join('')}</div><select id="extra-task-view" aria-label="More task views"><option value="">More views</option>${options(['Focus','Groups','Do next'],view)}</select><button id="workspace-filter-toggle" aria-label="Filters" aria-expanded="${filtersOpen}" aria-controls="workspace-filters" title="Filters">${controlIcon('sliders')}<span>Filters</span></button></div><div id="workspace-filters" class="workspace-filters" ${filtersOpen?'':'hidden'}><div class="filter-heading"><h2>Filter tasks</h2><button type="button" id="close-filters" aria-label="Close filters">${controlIcon('close')}</button></div><div class="filters filter-grid"><select id="team" aria-label="Filter by team">${options(['All teams',...TEAMS],team)}</select><select id="owner" aria-label="Filter by owner">${options(['All owners',...USERS],owner)}</select><select id="customer-filter" aria-label="Filter by customer"><option value="">All customers</option>${options([...new Set([...state.shipments.map(s=>s.customer),...state.tasks.map(taskCustomer)].filter(Boolean))].sort(),customerFilter)}</select><select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option>${options(STATUSES,statusFilter)}</select><label class="filter-entry"><span>Due date</span><input type="date" id="due-filter" aria-label="Filter by due date" value="${esc(dueFilter)}"></label><select id="work-queue" aria-label="Filter by work queue"><option value="">All work</option>${options(Object.keys(workQueues),workQueue)}</select>${planningBar()}</div><div class="filter-actions actions"><button id="ftz-filter" class="small ${ftzOnly?'primary':''}" aria-pressed="${ftzOnly}">FTZ only</button><button id="customize-ftz" class="small">Task templates</button><button id="clear" class="small">Clear filters</button></div></div><div id="task-results">${taskResults()}</div><div class="bottom-note">${attention?'Showing overdue, unassigned, and follow-up-due tasks. ':''}${cloud.workspace?'Shared with your workspace. Team filters are views, not access permissions.':'Local demo: changes stay in this browser. Sign in to use shared data.'}</div>`:page==='today'?todayHTML():page==='inbox'?inboxHTML():page==='operations'?operationsHTML():page==='customers'?customerDirectoryHTML():page==='workload'?workloadHTML():page==='groups'?groupsHTML():settingsHTML()}</div></main><nav class="glass-dock" aria-label="Quick navigation">${[['today','Today'],['workspace','Tasks'],['inbox','Inbox'],['operations','Operations']].map(([key,label])=>`<button data-page="${key}" class="${page===key?'active':''}" ${page===key?'aria-current="page"':''}>${controlIcon(navigationIcons[key])}<span>${label}</span></button>`).join('')}<button type="button" id="mobile-menu-toggle" aria-label="Workspace menu" aria-expanded="false" aria-controls="workspace-sidebar">${controlIcon('menu')}<span>Menu</span></button></nav></div>`;
+$('#app').innerHTML=`<div class="shell page-${page} ${sidebarCompact?'sidebar-compact':''}"><header class="topbar"><div class="glass-welcome"><span class="avatar">N10</span><span>Welcome to <strong>inboxy.</strong><small>Your operations, connected.</small></span></div><input class="search" id="search" aria-label="Search tasks, customers, references" placeholder="Search workspace…" value="${esc(query)}"><div class="topbar-right">${notificationButton()}<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">${controlIcon(document.documentElement.dataset.inboxyTheme==='dark'?'sun':'moon')}</button><span class="release-marker" title="Inboxy frontend release 2026.12.16.4">v0.5.5</span><button id="quick-actions" type="button" title="Quick actions (Ctrl or Cmd K)" aria-label="Quick actions">${controlIcon('plus')}<span>Quick actions</span></button><span class="demo" data-cloud-status>${cloud.workspace?(cloud.failed?'Not saved · export before reload':cloud.pending?'Saving…':'Shared workspace'):'Local demo'}</span><button id="account-access" class="small">${cloud.workspace?'Account':'Sign in'}</button><span class="avatar">IA</span></div></header><div class="mobile-menu-scrim" aria-hidden="true"></div><aside class="sidebar" id="workspace-sidebar"><div class="sidebar-cap"><span class="sidebar-brand" aria-hidden="true">N10</span><strong>Inboxy</strong><button id="sidebar-toggle" type="button" title="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-label="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${!sidebarCompact}" aria-controls="sidebar-navigation">${controlIcon('panel')}</button><button id="mobile-menu-close" type="button" aria-label="Close workspace menu">${controlIcon('close')}</button></div><div class="logo">inboxy<b>↗</b><small>OPERATIONS, CONNECTED</small></div><div class="workspace">${esc(cloud.workspace?.name||'N10 Logistics')} <span>${cloud.workspace?'Shared operations workspace':'Operations workspace · Demo'}</span></div><nav id="sidebar-navigation" class="nav" aria-label="Workspace"><button id="sidebar-new-task" class="sidebar-action">${controlIcon('edit')}<span>Create</span></button><button id="sidebar-copilot">${controlIcon('sparkles')}<span>Assistant</span></button><label>WORKSPACE</label><button data-page="today" class="${page==='today'?'active':''}">${controlIcon('today')}<span>Today</span></button><button data-page="workspace" class="${page==='workspace'?'active':''}">${controlIcon('Board')} <span>Tasks</span><span class="count">${active.length}</span></button><button data-page="inbox" class="${page==='inbox'?'active':''}">${controlIcon('mail')} <span>Inbox</span><span class="count">${inboxCount()}</span></button><button data-page="operations" class="${page==='operations'?'active':''}">${controlIcon('Board')}<span>Operations</span><span class="count">${state.shipments.length}</span></button><button data-page="customers" class="${page==='customers'?'active':''}">${controlIcon('customer')} <span>Customers</span></button><button data-page="workload" class="${page==='workload'?'active':''}">${controlIcon('workload')} <span>Team workload</span></button>${sidebarGroups(active)}<label>WORKSPACE</label><button data-page="groups" class="${page==='groups'?'active':''}">${controlIcon('people')}<span>Groups & people</span></button><button data-page="settings" class="${page==='settings'?'active':''}">${controlIcon('sliders')} <span>Settings</span></button></nav><footer><span class="avatar">IA</span> ${esc(cloud.user?.email||'Ignacio')}<br><span>Keep every handoff visible.</span></footer></aside><main class="main"><div class="content"><div class="heading"><div><h1>${({today:'Today',workspace:team==='All teams'?'Operations inbox':team+' space',inbox:'Email inbox',operations:'Operations',customers:'Customers',workload:'Team workload',settings:'Workspace settings',groups:'Team & groups'})[page]}</h1><p class="muted">${({today:'New replies, deadlines, and follow-ups.',workspace:'',inbox:'',operations:'Shipments, linked tasks and customer commitments.',customers:'',workload:'Spot overloaded queues and rebalance the work.',settings:'Manage workflows, mailbox connections and workspace data.',groups:'Create your groups. Bring in your people. Give every request a home.'})[page]}</p></div><div class="actions">${page==='operations'?'<button id="new-shipment" class="primary">New operation</button>':''}${page==='groups'?'<button id="new-group">New group</button><button id="new-person">Add assignee</button><button id="team-access" class="primary">Team access</button>':''}${page==='inbox'&&!mailReading?`<button id="email-connections">Connections</button><button id="capture">Capture email</button>`:''}${['workspace','today'].includes(page)&&!(page==='workspace'&&captureOpen)?`<button class="primary" id="new-task" ${page==='workspace'?'aria-controls="inline-capture"':''}>${controlIcon('plus')} New task</button>`:''}</div></div>${page==='workspace'?`${composerHTML()}<div class="toolbar"><div class="segments">${['List','Board'].map(v=>`<button data-view="${v}" class="${view===v?'active':''}" aria-pressed="${view===v}">${controlIcon(v)}<span>${v}</span></button>`).join('')}</div><select id="extra-task-view" aria-label="More task views"><option value="">More views</option>${options(['Focus','Groups','Do next'],view)}</select><button id="workspace-filter-toggle" aria-label="Filters" aria-expanded="${filtersOpen}" aria-controls="workspace-filters" title="Filters">${controlIcon('sliders')}<span>Filters</span></button></div><div id="workspace-filters" class="workspace-filters" ${filtersOpen?'':'hidden'}><div class="filter-heading"><h2>Filter tasks</h2><button type="button" id="close-filters" aria-label="Close filters">${controlIcon('close')}</button></div><div class="filters filter-grid"><select id="team" aria-label="Filter by team">${options(['All teams',...TEAMS],team)}</select><select id="owner" aria-label="Filter by owner">${options(['All owners',...USERS],owner)}</select><select id="customer-filter" aria-label="Filter by customer"><option value="">All customers</option>${options([...new Set([...state.shipments.map(s=>s.customer),...state.tasks.map(taskCustomer)].filter(Boolean))].sort(),customerFilter)}</select><select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option>${options(STATUSES,statusFilter)}</select><label class="filter-entry"><span>Due date</span><input type="date" id="due-filter" aria-label="Filter by due date" value="${esc(dueFilter)}"></label><select id="work-queue" aria-label="Filter by work queue"><option value="">All work</option>${options(Object.keys(workQueues),workQueue)}</select>${planningBar()}</div><div class="filter-actions actions"><button id="ftz-filter" class="small ${ftzOnly?'primary':''}" aria-pressed="${ftzOnly}">FTZ only</button><button id="customize-ftz" class="small">Task templates</button><button id="clear" class="small">Clear filters</button></div></div><div id="task-results">${taskResults()}</div><div class="bottom-note">${attention?'Showing overdue, unassigned, and follow-up-due tasks. ':''}${cloud.workspace?'Shared with your workspace. Team filters are views, not access permissions.':'Local demo: changes stay in this browser. Sign in to use shared data.'}</div>`:page==='today'?todayHTML():page==='inbox'?inboxHTML():page==='operations'?operationsHTML():page==='customers'?customerDirectoryHTML():page==='workload'?workloadHTML():page==='groups'?groupsHTML():settingsHTML()}</div></main><nav class="glass-dock" aria-label="Quick navigation">${[['today','Today'],['workspace','Tasks'],['inbox','Inbox'],['operations','Operations']].map(([key,label])=>`<button data-page="${key}" class="${page===key?'active':''}" ${page===key?'aria-current="page"':''}>${controlIcon(navigationIcons[key])}<span>${label}</span></button>`).join('')}<button type="button" id="mobile-menu-toggle" aria-label="Workspace menu" aria-expanded="false" aria-controls="workspace-sidebar">${controlIcon('menu')}<span>Menu</span></button></nav></div>`;
  $('#theme-toggle').onclick=()=>{const mode=document.documentElement.dataset.inboxyTheme==='dark'?'light':'dark';applyInboxyTheme(mode);$('#theme-toggle').innerHTML=controlIcon(mode==='dark'?'sun':'moon');};
  $('#mobile-menu-toggle').onclick=()=>setMobileMenu(true);
  $('#mobile-menu-close').onclick=()=>setMobileMenu(false);
@@ -460,11 +460,23 @@ const taskShortcuts={
  followUp:{label:'Reminder',icon:'bell'},
  notes:{label:'Notes',icon:'note'}
 };
-function shortcutButton(task,key,compact=false){
- const {label,icon}=taskShortcuts[key];
+const timingKeys=['due','cutoff','followUp'];
+const timingDescriptions={due:'When the work should be finished',cutoff:'Last chance to act before a consequence'};
+function shortcutLabel(task,key){
+ return key==='followUp'?(task.status==='Waiting'?'Follow-up':'Remind me'):taskShortcuts[key].label;
+}
+function timingTrigger(){
+ return `<button type="button" class="task-shortcut" data-timing-menu aria-expanded="false" aria-label="Timing" title="Timing">${controlIcon('today')}</button>`;
+}
+function timingMenu(task){
+ return `<div class="task-timing-menu" hidden role="group" aria-label="Timing options">${timingKeys.map(key=>shortcutButton(task,key,false,true)).join('')}</div>`;
+}
+function shortcutButton(task,key,compact=false,timing=false){
+ const {icon}=taskShortcuts[key],label=shortcutLabel(task,key);
+ const description=timingDescriptions[key]||(task.status==='Waiting'?'When to check back':'When Inboxy should remind you');
  const value=key==='notes'?(compact?(task.description?'Recorded':''):(task.notes.length?String(task.notes.length):'')):(task[key]?fmt(task[key]):'');
  const caption=label+(value?' · '+value:'');
- return `<button type="button" class="task-shortcut${key==='cutoff'&&value?' has-cutoff':''}" data-task-shortcut="${key}" aria-expanded="false" aria-label="${esc(caption)}" title="${esc(caption)}">${controlIcon(icon)}${compact?'':`<span>${esc(caption)}</span>`}</button>`;
+ return `<button type="button" class="task-shortcut${key==='cutoff'&&value?' has-cutoff':''}" data-task-shortcut="${key}" aria-expanded="false" aria-label="${esc(caption)}" title="${esc(caption)}">${controlIcon(icon)}${compact?'':timing?`<span><strong>${label}</strong><small>${esc(value||description)}</small></span>`:`<span>${esc(caption)}</span>`}</button>`;
 }
 function checklistItem(step,current=false){
  const late=step.status!=='Completed'&&Boolean(deadline(step))&&dueTime(deadline(step))<Date.now();
@@ -474,9 +486,10 @@ function checklistItem(step,current=false){
    ${step.due||step.cutoff?`<span class="milestone-dates ${late?'milestone-late':''}">${[step.due?'Due '+fmt(step.due):'',step.cutoff?'Cutoff '+fmt(step.cutoff):''].filter(Boolean).map(esc).join(' · ')}${late?' · Overdue':''}</span>`:''}
    ${step.description?`<span class="milestone-note">${esc(step.description)}</span>`:''}
   </div>
-  <div class="checklist-shortcuts">${['due','cutoff','notes'].map(key=>shortcutButton(step,key,true)).join('')}
+  <div class="checklist-shortcuts">${timingTrigger()}${shortcutButton(step,'notes',true)}
    <button data-child="${esc(step.id)}" class="small" aria-label="Open ${esc(step.title)}">${isBoardTask(step)?esc(step.team):''}${controlIcon('arrow')}</button>
   </div>
+  ${timingMenu(step)}
  </div>`;
 }
 function bindTaskShortcuts(task,children){
@@ -489,12 +502,35 @@ function bindTaskShortcuts(task,children){
   if(restoreFocus)active.button.focus({preventScroll:true});
   active=null;
  };
+ const menus=[...dialog.querySelectorAll('[data-timing-menu]')].map(button=>{
+  const scope=button.closest('[data-step]')||button.closest('.task-summary');
+  const panel=scope.querySelector('.task-timing-menu');
+  const toggle=open=>{
+   panel.hidden=!open;
+   button.setAttribute('aria-expanded',String(open));
+  };
+  button.onclick=()=>{
+   const opening=panel.hidden;
+   close();
+   for(const menu of menus)menu.toggle(false);
+   if(opening){toggle(true);panel.querySelector('button').focus();}
+  };
+  panel.onkeydown=event=>{
+   if(event.key!=='Escape')return;
+   event.preventDefault();event.stopPropagation();
+   close();toggle(false);button.focus();
+  };
+  return {scope,panel,button,toggle};
+ });
  for(const button of dialog.querySelectorAll('[data-task-shortcut]'))button.onclick=()=>{
   if(active?.button===button){close(true);return;}
   close();
-  const key=button.dataset.taskShortcut,{label}=taskShortcuts[key];
+  const key=button.dataset.taskShortcut;
   const stepRow=button.closest('[data-step]');
   const record=stepRow?children.find(step=>step.id===stepRow.dataset.step):task;
+  const label=shortcutLabel(record,key);
+  const menu=menus.find(item=>item.panel.contains(button));
+  for(const item of menus)item.toggle(item===menu);
   const editor=document.createElement('form');
   editor.className='task-shortcut-editor';
   editor.setAttribute('aria-label',label);
@@ -513,8 +549,9 @@ function bindTaskShortcuts(task,children){
    editor.querySelector('.shortcut-actions').insertAdjacentHTML('afterbegin',mentionPicker());
    bindMentionPicker(editor);
   }
-  const anchor=stepRow||button.closest('.task-shortcut-bar');
-  if(stepRow)anchor.append(editor);else anchor.after(editor);
+  if(menu)menu.panel.after(editor);
+  else if(stepRow)stepRow.append(editor);
+  else button.closest('.task-shortcut-bar').after(editor);
   active={button,editor};button.setAttribute('aria-expanded','true');
   const finish=(message,apply)=>{
    if(apply){apply();if(key==='notes'&&!stepRow)postInternalNote(record,editor.elements.note.value.trim());else activity(record,message);save();render();}
@@ -524,7 +561,7 @@ function bindTaskShortcuts(task,children){
    const scope=stepRow?[...dialog.querySelectorAll('[data-step]')].find(row=>row.dataset.step===record.id):dialog;
    const completed=stepRow&&scope?.closest('.completed-steps');
    if(completed)completed.open=true;
-   scope?.querySelector('[data-task-shortcut='+key+']')?.focus({preventScroll:true});
+   scope?.querySelector(menu?'[data-timing-menu]':'[data-task-shortcut='+key+']')?.focus({preventScroll:true});
   };
   const setDate=value=>finish(value?'Updated '+label.toLowerCase():'Cleared '+label.toLowerCase(),value===current?null:()=>{record[key]=value;});
   editor.onsubmit=event=>{
@@ -564,19 +601,18 @@ function shipmentChecklist(steps,next){
 }
 function shipmentTiming(task,steps,now=Date.now()){
  if(task.status==='Completed')return '';
- const upcoming=[task,...steps].filter(record=>record.status!=='Completed'&&deadline(record))
-  .map(record=>{
-   const value=deadline(record);
-   return {record,value,key:value===record.cutoff?'cutoff':'due',time:dueTime(value)};
-  }).sort((a,b)=>a.time-b.time);
+ const upcoming=[task,...steps].filter(record=>record.status!=='Completed').flatMap(record=>
+  timingKeys.filter(key=>record[key]&&(key!=='followUp'||record.status!=='Waiting'))
+   .map(key=>({record,key,value:record[key],time:dueTime(record[key])}))
+ ).sort((a,b)=>a.time-b.time);
  const next=upcoming[0];
  if(!next)return '';
  const {record,value,key,time}=next;
  const late=time<now;
- const label=key==='cutoff'?'Hard cutoff':'Due date';
+ const label=shortcutLabel(record,key);
  return `<button type="button" class="shipment-timing${late?' is-late':''}" data-timing-target="${esc(record.id)}" data-timing-key="${key}">
-  ${controlIcon(key==='cutoff'?'cutoff':'calendar')}<span><small>${late?'Overdue · ':''}${label} · ${esc(fmt(value))}</small>
-  <strong>${record===task?'Shipment deadline':esc(record.title)}</strong></span>${controlIcon('edit')}
+  ${controlIcon(taskShortcuts[key].icon)}<span><small>${late?(key==='followUp'?'Due · ':'Overdue · '):''}${key==='followUp'?'Reminder':label} · ${esc(fmt(value))}</small>
+  ${record===task?'':`<strong>${esc(record.title)}</strong>`}</span>${controlIcon('edit')}
  </button>`;
 }
 function taskDetail(id,focus){const t=state.tasks.find(t=>t.id===id);if(!t)return;const s=shipment(t.shipmentId),children=checklist(id),cutoffThreads=conversations(),threads=cutoffThreads.filter(thread=>thread.taskIds.includes(id)),emails=threads.flatMap(thread=>thread.messages),blocks=blockedBy(t,state.tasks),done=children.filter(step=>step.status==='Completed').length,next=nextChecklistStep(t,children);
@@ -644,7 +680,7 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
   const {timingTarget,timingKey}=event.currentTarget.dataset;
   const row=checklistRows.get(timingTarget);
   if(row)row.closest('details').open=true;
-  const shortcut=(row||detail.querySelector('.task-shortcut-bar')).querySelector(`[data-task-shortcut="${timingKey}"]`);
+  const shortcut=(row||detail.querySelector('.task-summary')).querySelector(`[data-task-shortcut="${timingKey}"]`);
   if(shortcut.getAttribute('aria-expanded')!=='true')shortcut.click();
  });
  $('#review-task-reply')?.addEventListener('click',()=>{
@@ -1652,9 +1688,10 @@ function taskProperties(task,timing='',step,threads=[]){
    ${assignmentPicker('owner','Member',USERS,task.owner)}
   </div>
   <div class="task-shortcut-bar" role="group" aria-label="Task shortcuts">
-   ${Object.keys(taskShortcuts).map(key=>shortcutButton(task,key,true)).join('')}
+   ${timingTrigger()}${shortcutButton(task,'notes',true)}
    ${[['.task-thread','Linked email','mail'],['.task-checklist','Checklist','steps'],['[data-task-section=details]','More task details','more']].map(([selector,label,icon])=>`<button type="button" data-compact-section="${selector}" aria-label="${label}" aria-expanded="false" title="${label}">${controlIcon(icon)}</button>`).join('')}
   </div>
+  ${timingMenu(task)}
   ${timing}
   <div class="task-tools">
   ${section('details','Task details & settings',[

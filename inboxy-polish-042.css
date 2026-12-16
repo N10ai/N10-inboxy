@@ -275,7 +275,7 @@ html body #detail.task-dialog .task-summary-pair select {
 }
 html body #detail.task-dialog .task-shortcut-bar {
   display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0 !important;
   padding: 0 !important;
 }
@@ -325,3 +325,23 @@ html body #detail.task-dialog #complete-task {
   html body #detail.task-dialog { width: calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important; }
   html body #detail.task-dialog .dialog-footer { padding-bottom: max(10px, env(safe-area-inset-bottom)) !important; }
 }
+
+html body #detail.task-dialog .task-timing-menu:not([hidden]) {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--task-stroke);
+  border-radius: 14px;
+  background: var(--task-composer);
+}
+html body #detail.task-dialog .checklist-item .task-timing-menu { flex-basis: 100%; }
+html body #detail.task-dialog .task-timing-menu button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  text-align: start;
+}
+#detail .task-timing-menu button svg { flex: none; }
+#detail .task-timing-menu button span { display: grid; gap: 2px; }
+#detail .task-timing-menu button strong { font-weight: 550; }

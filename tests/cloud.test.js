@@ -118,7 +118,8 @@ test('custom FTZ steps are used for new tasks and follow-up queue isolates activ
   doc.querySelector(`[data-task="${parent.id}"] .card-open`).click();
   let pickerCalls=0;
   w.HTMLInputElement.prototype.showPicker=function(){if(this.type==='date')pickerCalls++;};
-  doc.querySelector('[data-task-shortcut="followUp"]').click();
+  doc.querySelector('.task-shortcut-bar [data-timing-menu]').click();
+  doc.querySelector('.task-summary .task-timing-menu [data-task-shortcut="followUp"]').click();
   assert.equal(pickerCalls,1);
   const reminder=doc.querySelector('.task-shortcut-editor');
   reminder.elements.date.value='2020-01-01';
@@ -161,7 +162,8 @@ test('email capture links the original and supports references, a reminder, and 
    field.value=value;
    field.dispatchEvent(new w.Event('change'));
   }
-  doc.querySelector('[data-task-shortcut="followUp"]').click();
+  doc.querySelector('.task-shortcut-bar [data-timing-menu]').click();
+  doc.querySelector('.task-summary .task-timing-menu [data-task-shortcut="followUp"]').click();
   doc.querySelector('[data-remind="tomorrow"]').click();
   await new Promise(resolve=>setTimeout(resolve,100));
   const task=snapshot.tasks.find(record=>record.title==='Confirm truck');
@@ -693,7 +695,7 @@ test('linked email subject sits between the task title and customer and opens th
   assert.equal(subject.textContent.trim(),email.subject);
   card.querySelector('.card-open').click();
   const editor = doc.querySelector('#detail');
-  assert.equal(editor.querySelector('.task-shortcut-bar').children.length,7);
+  assert.equal(editor.querySelector('.task-shortcut-bar').children.length,5);
   editor.querySelector('[aria-label="More task details"]').click();
   assert.equal(editor.querySelector('[data-task-section="details"]').open,true);
   assert.equal(editor.querySelector('.task-email-subject').nextElementSibling.classList.contains('customer-picker'),true);
