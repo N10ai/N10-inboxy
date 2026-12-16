@@ -26,6 +26,7 @@ let mobileBoardStatus='';
 let page='workspace',view='List',team='All teams',owner='All owners',query='',attention=false,selectedEmail=state.emails[0]?.id;
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const controlIcons={
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  moon:'<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
  sparkles:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
@@ -68,7 +69,49 @@ const shipment=id=>state.shipments.find(s=>s.id===id);
 const options=(values,current)=>values.map(v=>`<option ${v===current?'selected':''}>${esc(v)}</option>`).join('');
 function toast(s){const dialog=$('#detail');if(dialog.open){let message=dialog.querySelector('[data-feedback]');if(!message){message=document.createElement('div');message.dataset.feedback='true';message.className='notice';message.setAttribute('role','status');dialog.querySelector('.dialog-head').after(message);}message.textContent=s;}$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').style.display='none',3800);}
 function save(){if(cloud.workspace){saveCloud(state,cloudSaveError);return true;}try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch{toast('Storage is full or unavailable. Export a backup before closing.');return false;}}
-function activity(t,text){t.activity.unshift({text,date:new Date().toISOString(),actor:myOwner()||cloud.user?.email||'Local user'});}
+function activity(t,text,notice,recipients=[]){
+ const actor=myOwner()||cloud.user?.email||'Local user';
+ const entry={text,date:new Date().toISOString(),actor};
+ const recipientIds=state.people.filter(person=>person.name!==actor&&recipients.includes(person.name)).map(person=>person.id);
+ if(notice&&recipientIds.length)Object.assign(entry,{notice,recipientIds,eventId:uid()});
+ t.activity.unshift(entry);
+}
+function recordTaskRouting(task,previousOwner,previousTeam){
+ if(task.team!==previousTeam){
+  const members=state.groups.find(group=>group.name===task.team)?.members||[];
+  activity(task,`Handed off to ${task.team}`,`Department handoff · ${task.team}`,[task.owner,...members]);
+ }
+ if(task.owner!==previousOwner&&task.owner!=='Unassigned'){
+  const label=previousOwner&&previousOwner!=='Unassigned'?'Task reassigned':'New assignment';
+  activity(task,`${label} to ${task.owner}`,label,[task.owner]);
+ }
+}
+function postInternalNote(task,note){
+ const mentions=[...note.matchAll(/(?:^|\s)@(?:\[([^\]\n]+)\]|([\p{L}\p{N}_.+@-]+))/gu)]
+  .map(match=>(match[1]||match[2]).replace(/[.]+$/,'').toLowerCase());
+ const recipients=state.people.filter(person=>mentions.includes(person.name.toLowerCase())||mentions.includes(person.email?.toLowerCase())).map(person=>person.name);
+ activity(task,'Internal note: '+note,'Mentioned you',recipients);
+}
+function mentionPicker(){
+ const people=state.people.filter(person=>person.name!==myOwner());
+ if(!people.length)return '';
+ return `<select data-mention-person aria-label="Mention a teammate"><option value="">@ Mention</option>${people.map(person=>`<option value="${esc(person.id)}">${esc(person.name)}</option>`).join('')}</select>`;
+}
+function bindMentionPicker(form){
+ const picker=form.querySelector('[data-mention-person]');
+ if(!picker)return;
+ picker.onchange=()=>{
+  const person=state.people.find(item=>item.id===picker.value);
+  if(!person)return;
+  const note=form.elements.note;
+  const position=note.selectionStart??note.value.length;
+  const prefix=position&&!/\s/.test(note.value[position-1])?' ':'';
+  const mention=person.name.includes(']')&&person.email?'@'+person.email:`@[${person.name}]`;
+  note.setRangeText(`${prefix}${mention} `,position,note.selectionEnd??position,'end');
+  picker.value='';
+  note.focus();
+ };
+}
 function openDialog(title,body,footer='',dismissible=false){const d=$('#detail');d.classList.toggle('task-dialog',dismissible);d.innerHTML=`<div class="dialog-head"><h2>${title}</h2><button data-close aria-label="Close dialog">${controlIcon('close')}</button></div><div class="dialog-body">${body}</div>${footer?`<div class="dialog-footer">${footer}</div>`:''}`;if(!d.open)d.showModal();d.querySelector('[data-close]').onclick=()=>d.close();}
 const taskDialog=$('#detail');
 let backdropPressed=false;
@@ -231,7 +274,7 @@ const captureDraft=currentComposer&&{
  steps:[...currentComposer.querySelectorAll('[name=workflowStep]')].map(input=>input.checked),
 };
 const active=state.tasks.filter(t=>isBoardTask(t)&&t.status!=='Completed');
-$('#app').innerHTML=`<div class="shell page-${page} ${sidebarCompact?'sidebar-compact':''}"><header class="topbar"><div class="glass-welcome"><span class="avatar">N10</span><span>Welcome to <strong>inboxy.</strong><small>Your operations, connected.</small></span></div><input class="search" id="search" aria-label="Search tasks, customers, references" placeholder="Search workspace…" value="${esc(query)}"><div class="topbar-right">${notificationButton()}<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">${controlIcon(document.documentElement.dataset.inboxyTheme==='dark'?'sun':'moon')}</button><span class="release-marker" title="Inboxy frontend release 2026.12.15.10">v0.5.0</span><button id="quick-actions" type="button" title="Quick actions (Ctrl or Cmd K)" aria-label="Quick actions">${controlIcon('plus')}<span>Quick actions</span></button><span class="demo" data-cloud-status>${cloud.workspace?(cloud.failed?'Not saved · export before reload':cloud.pending?'Saving…':'Shared workspace'):'Local demo'}</span><button id="account-access" class="small">${cloud.workspace?'Account':'Sign in'}</button><span class="avatar">IA</span></div></header><div class="mobile-menu-scrim" aria-hidden="true"></div><aside class="sidebar" id="workspace-sidebar"><div class="sidebar-cap"><span class="sidebar-brand" aria-hidden="true">N10</span><strong>Inboxy</strong><button id="sidebar-toggle" type="button" title="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-label="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${!sidebarCompact}" aria-controls="sidebar-navigation">${controlIcon('panel')}</button><button id="mobile-menu-close" type="button" aria-label="Close workspace menu">${controlIcon('close')}</button></div><div class="logo">inboxy<b>↗</b><small>OPERATIONS, CONNECTED</small></div><div class="workspace">${esc(cloud.workspace?.name||'N10 Logistics')} <span>${cloud.workspace?'Shared operations workspace':'Operations workspace · Demo'}</span></div><nav id="sidebar-navigation" class="nav" aria-label="Workspace"><button id="sidebar-new-task" class="sidebar-action">${controlIcon('edit')}<span>Create</span></button><button id="sidebar-copilot">${controlIcon('sparkles')}<span>Assistant</span></button><label>WORKSPACE</label><button data-page="today" class="${page==='today'?'active':''}">${controlIcon('today')}<span>Today</span></button><button data-page="workspace" class="${page==='workspace'?'active':''}">${controlIcon('Board')} <span>Tasks</span><span class="count">${active.length}</span></button><button data-page="inbox" class="${page==='inbox'?'active':''}">${controlIcon('mail')} <span>Inbox</span><span class="count">${inboxCount()}</span></button><button data-page="operations" class="${page==='operations'?'active':''}">${controlIcon('Board')}<span>Operations</span><span class="count">${state.shipments.length}</span></button><button data-page="customers" class="${page==='customers'?'active':''}">${controlIcon('customer')} <span>Customers</span></button><button data-page="workload" class="${page==='workload'?'active':''}">${controlIcon('workload')} <span>Team workload</span></button>${sidebarGroups(active)}<label>WORKSPACE</label><button data-page="groups" class="${page==='groups'?'active':''}">${controlIcon('people')}<span>Groups & people</span></button><button data-page="settings" class="${page==='settings'?'active':''}">${controlIcon('sliders')} <span>Settings</span></button></nav><footer><span class="avatar">IA</span> ${esc(cloud.user?.email||'Ignacio')}<br><span>Keep every handoff visible.</span></footer></aside><main class="main"><div class="content"><div class="eyebrow">N10 / OPERATIONS</div><div class="heading"><div><h1>${({today:'Today',workspace:team==='All teams'?'Operations inbox':team+' space',inbox:'Email inbox',operations:'Operations',customers:'Customers',workload:'Team workload',settings:'Workspace settings',groups:'Team & groups'})[page]}</h1><p class="muted">${({today:'New replies, deadlines, and follow-ups.',workspace:'',inbox:'',operations:'Shipments, linked tasks and customer commitments.',customers:'',workload:'Spot overloaded queues and rebalance the work.',settings:'Manage workflows, mailbox connections and workspace data.',groups:'Create your groups. Bring in your people. Give every request a home.'})[page]}</p></div><div class="actions">${page==='operations'?'<button id="new-shipment" class="primary">New operation</button>':''}${page==='groups'?'<button id="new-group">New group</button><button id="new-person">Add assignee</button><button id="team-access" class="primary">Team access</button>':''}${page==='inbox'&&!mailReading?`<button id="email-connections">Connections</button><button id="capture">Capture email</button>`:''}${['workspace','today'].includes(page)&&!(page==='workspace'&&captureOpen)?`<button class="primary" id="new-task" ${page==='workspace'?'aria-controls="inline-capture"':''}>${controlIcon('plus')} New task</button>`:''}</div></div>${page==='workspace'?`${composerHTML()}<div class="toolbar"><div class="segments">${['List','Board'].map(v=>`<button data-view="${v}" class="${view===v?'active':''}" aria-pressed="${view===v}">${controlIcon(v)}<span>${v}</span></button>`).join('')}</div><select id="extra-task-view" aria-label="More task views"><option value="">More views</option>${options(['Focus','Groups','Do next'],view)}</select><button id="workspace-filter-toggle" aria-label="Filters" aria-expanded="${filtersOpen}" aria-controls="workspace-filters" title="Filters">${controlIcon('sliders')}<span>Filters</span></button></div><div id="workspace-filters" class="workspace-filters" ${filtersOpen?'':'hidden'}><div class="filter-heading"><h2>Filter tasks</h2><button type="button" id="close-filters" aria-label="Close filters">${controlIcon('close')}</button></div><div class="filters filter-grid"><select id="team" aria-label="Filter by team">${options(['All teams',...TEAMS],team)}</select><select id="owner" aria-label="Filter by owner">${options(['All owners',...USERS],owner)}</select><select id="customer-filter" aria-label="Filter by customer"><option value="">All customers</option>${options([...new Set([...state.shipments.map(s=>s.customer),...state.tasks.map(taskCustomer)].filter(Boolean))].sort(),customerFilter)}</select><select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option>${options(STATUSES,statusFilter)}</select><label class="filter-entry"><span>Due date</span><input type="date" id="due-filter" aria-label="Filter by due date" value="${esc(dueFilter)}"></label><select id="work-queue" aria-label="Filter by work queue"><option value="">All work</option>${options(Object.keys(workQueues),workQueue)}</select>${planningBar()}</div><div class="filter-actions actions"><button id="ftz-filter" class="small ${ftzOnly?'primary':''}" aria-pressed="${ftzOnly}">FTZ only</button><button id="customize-ftz" class="small">Task templates</button><button id="clear" class="small">Clear filters</button></div></div><div id="task-results">${taskResults()}</div><div class="bottom-note">${attention?'Showing overdue, unassigned, and follow-up-due tasks. ':''}${cloud.workspace?'Shared with your workspace. Team filters are views, not access permissions.':'Local demo: changes stay in this browser. Sign in to use shared data.'}</div>`:page==='today'?todayHTML():page==='inbox'?inboxHTML():page==='operations'?operationsHTML():page==='customers'?customerDirectoryHTML():page==='workload'?workloadHTML():page==='groups'?groupsHTML():settingsHTML()}</div></main><nav class="glass-dock" aria-label="Quick navigation">${[['today','Today'],['workspace','Tasks'],['inbox','Inbox'],['operations','Operations']].map(([key,label])=>`<button data-page="${key}" class="${page===key?'active':''}" ${page===key?'aria-current="page"':''}>${controlIcon(navigationIcons[key])}<span>${label}</span></button>`).join('')}<button type="button" id="mobile-menu-toggle" aria-label="Workspace menu" aria-expanded="false" aria-controls="workspace-sidebar">${controlIcon('menu')}<span>Menu</span></button></nav></div>`;
+$('#app').innerHTML=`<div class="shell page-${page} ${sidebarCompact?'sidebar-compact':''}"><header class="topbar"><div class="glass-welcome"><span class="avatar">N10</span><span>Welcome to <strong>inboxy.</strong><small>Your operations, connected.</small></span></div><input class="search" id="search" aria-label="Search tasks, customers, references" placeholder="Search workspace…" value="${esc(query)}"><div class="topbar-right">${notificationButton()}<button id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">${controlIcon(document.documentElement.dataset.inboxyTheme==='dark'?'sun':'moon')}</button><span class="release-marker" title="Inboxy frontend release 2026.12.15.11">v0.5.1</span><button id="quick-actions" type="button" title="Quick actions (Ctrl or Cmd K)" aria-label="Quick actions">${controlIcon('plus')}<span>Quick actions</span></button><span class="demo" data-cloud-status>${cloud.workspace?(cloud.failed?'Not saved · export before reload':cloud.pending?'Saving…':'Shared workspace'):'Local demo'}</span><button id="account-access" class="small">${cloud.workspace?'Account':'Sign in'}</button><span class="avatar">IA</span></div></header><div class="mobile-menu-scrim" aria-hidden="true"></div><aside class="sidebar" id="workspace-sidebar"><div class="sidebar-cap"><span class="sidebar-brand" aria-hidden="true">N10</span><strong>Inboxy</strong><button id="sidebar-toggle" type="button" title="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-label="${sidebarCompact?'Expand sidebar':'Collapse sidebar'}" aria-expanded="${!sidebarCompact}" aria-controls="sidebar-navigation">${controlIcon('panel')}</button><button id="mobile-menu-close" type="button" aria-label="Close workspace menu">${controlIcon('close')}</button></div><div class="logo">inboxy<b>↗</b><small>OPERATIONS, CONNECTED</small></div><div class="workspace">${esc(cloud.workspace?.name||'N10 Logistics')} <span>${cloud.workspace?'Shared operations workspace':'Operations workspace · Demo'}</span></div><nav id="sidebar-navigation" class="nav" aria-label="Workspace"><button id="sidebar-new-task" class="sidebar-action">${controlIcon('edit')}<span>Create</span></button><button id="sidebar-copilot">${controlIcon('sparkles')}<span>Assistant</span></button><label>WORKSPACE</label><button data-page="today" class="${page==='today'?'active':''}">${controlIcon('today')}<span>Today</span></button><button data-page="workspace" class="${page==='workspace'?'active':''}">${controlIcon('Board')} <span>Tasks</span><span class="count">${active.length}</span></button><button data-page="inbox" class="${page==='inbox'?'active':''}">${controlIcon('mail')} <span>Inbox</span><span class="count">${inboxCount()}</span></button><button data-page="operations" class="${page==='operations'?'active':''}">${controlIcon('Board')}<span>Operations</span><span class="count">${state.shipments.length}</span></button><button data-page="customers" class="${page==='customers'?'active':''}">${controlIcon('customer')} <span>Customers</span></button><button data-page="workload" class="${page==='workload'?'active':''}">${controlIcon('workload')} <span>Team workload</span></button>${sidebarGroups(active)}<label>WORKSPACE</label><button data-page="groups" class="${page==='groups'?'active':''}">${controlIcon('people')}<span>Groups & people</span></button><button data-page="settings" class="${page==='settings'?'active':''}">${controlIcon('sliders')} <span>Settings</span></button></nav><footer><span class="avatar">IA</span> ${esc(cloud.user?.email||'Ignacio')}<br><span>Keep every handoff visible.</span></footer></aside><main class="main"><div class="content"><div class="eyebrow">N10 / OPERATIONS</div><div class="heading"><div><h1>${({today:'Today',workspace:team==='All teams'?'Operations inbox':team+' space',inbox:'Email inbox',operations:'Operations',customers:'Customers',workload:'Team workload',settings:'Workspace settings',groups:'Team & groups'})[page]}</h1><p class="muted">${({today:'New replies, deadlines, and follow-ups.',workspace:'',inbox:'',operations:'Shipments, linked tasks and customer commitments.',customers:'',workload:'Spot overloaded queues and rebalance the work.',settings:'Manage workflows, mailbox connections and workspace data.',groups:'Create your groups. Bring in your people. Give every request a home.'})[page]}</p></div><div class="actions">${page==='operations'?'<button id="new-shipment" class="primary">New operation</button>':''}${page==='groups'?'<button id="new-group">New group</button><button id="new-person">Add assignee</button><button id="team-access" class="primary">Team access</button>':''}${page==='inbox'&&!mailReading?`<button id="email-connections">Connections</button><button id="capture">Capture email</button>`:''}${['workspace','today'].includes(page)&&!(page==='workspace'&&captureOpen)?`<button class="primary" id="new-task" ${page==='workspace'?'aria-controls="inline-capture"':''}>${controlIcon('plus')} New task</button>`:''}</div></div>${page==='workspace'?`${composerHTML()}<div class="toolbar"><div class="segments">${['List','Board'].map(v=>`<button data-view="${v}" class="${view===v?'active':''}" aria-pressed="${view===v}">${controlIcon(v)}<span>${v}</span></button>`).join('')}</div><select id="extra-task-view" aria-label="More task views"><option value="">More views</option>${options(['Focus','Groups','Do next'],view)}</select><button id="workspace-filter-toggle" aria-label="Filters" aria-expanded="${filtersOpen}" aria-controls="workspace-filters" title="Filters">${controlIcon('sliders')}<span>Filters</span></button></div><div id="workspace-filters" class="workspace-filters" ${filtersOpen?'':'hidden'}><div class="filter-heading"><h2>Filter tasks</h2><button type="button" id="close-filters" aria-label="Close filters">${controlIcon('close')}</button></div><div class="filters filter-grid"><select id="team" aria-label="Filter by team">${options(['All teams',...TEAMS],team)}</select><select id="owner" aria-label="Filter by owner">${options(['All owners',...USERS],owner)}</select><select id="customer-filter" aria-label="Filter by customer"><option value="">All customers</option>${options([...new Set([...state.shipments.map(s=>s.customer),...state.tasks.map(taskCustomer)].filter(Boolean))].sort(),customerFilter)}</select><select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option>${options(STATUSES,statusFilter)}</select><label class="filter-entry"><span>Due date</span><input type="date" id="due-filter" aria-label="Filter by due date" value="${esc(dueFilter)}"></label><select id="work-queue" aria-label="Filter by work queue"><option value="">All work</option>${options(Object.keys(workQueues),workQueue)}</select>${planningBar()}</div><div class="filter-actions actions"><button id="ftz-filter" class="small ${ftzOnly?'primary':''}" aria-pressed="${ftzOnly}">FTZ only</button><button id="customize-ftz" class="small">Task templates</button><button id="clear" class="small">Clear filters</button></div></div><div id="task-results">${taskResults()}</div><div class="bottom-note">${attention?'Showing overdue, unassigned, and follow-up-due tasks. ':''}${cloud.workspace?'Shared with your workspace. Team filters are views, not access permissions.':'Local demo: changes stay in this browser. Sign in to use shared data.'}</div>`:page==='today'?todayHTML():page==='inbox'?inboxHTML():page==='operations'?operationsHTML():page==='customers'?customerDirectoryHTML():page==='workload'?workloadHTML():page==='groups'?groupsHTML():settingsHTML()}</div></main><nav class="glass-dock" aria-label="Quick navigation">${[['today','Today'],['workspace','Tasks'],['inbox','Inbox'],['operations','Operations']].map(([key,label])=>`<button data-page="${key}" class="${page===key?'active':''}" ${page===key?'aria-current="page"':''}>${controlIcon(navigationIcons[key])}<span>${label}</span></button>`).join('')}<button type="button" id="mobile-menu-toggle" aria-label="Workspace menu" aria-expanded="false" aria-controls="workspace-sidebar">${controlIcon('menu')}<span>Menu</span></button></nav></div>`;
  $('#theme-toggle').onclick=()=>{const mode=document.documentElement.dataset.inboxyTheme==='dark'?'light':'dark';applyInboxyTheme(mode);$('#theme-toggle').innerHTML=controlIcon(mode==='dark'?'sun':'moon');};
  $('#mobile-menu-toggle').onclick=()=>setMobileMenu(true);
  $('#mobile-menu-close').onclick=()=>setMobileMenu(false);
@@ -443,11 +486,15 @@ function bindTaskShortcuts(task,children){
     <label>Time${key==='due'?' (optional)':''}<input type="time" name="time" ${key==='due'?'':'required'} value="${esc(current.slice(11,16))}"></label>
    </div>
    <div class="shortcut-actions">${key==='followUp'&&record.status!=='Completed'?reminderButtons():''}${current?'<button type="button" data-clear-date>Clear</button>':''}<button type="button" data-dismiss>Cancel</button><button class="primary">Save</button></div>`;
+  if(isNote&&!stepRow){
+   editor.querySelector('.shortcut-actions').insertAdjacentHTML('afterbegin',mentionPicker());
+   bindMentionPicker(editor);
+  }
   const anchor=stepRow||button.closest('.task-shortcut-bar');
   if(stepRow)anchor.append(editor);else anchor.after(editor);
   active={button,editor};button.setAttribute('aria-expanded','true');
   const finish=(message,apply)=>{
-   if(apply){apply();activity(record,message);save();render();}
+   if(apply){apply();if(key==='notes'&&!stepRow)postInternalNote(record,editor.elements.note.value.trim());else activity(record,message);save();render();}
    const scroll=dialog.scrollTop;
    taskDetail(task.id);
    dialog.scrollTop=scroll;
@@ -515,8 +562,9 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
  ${t.waitingFor?`<span>${esc(t.waitingFor)}</span>`:''}
  <small>${t.followUp?'Follow up '+esc(fmt(t.followUp)):'No follow-up set'}</small>
  <div class="actions">${waitingActions(t,threads)}<button id="resume-wait">Resume work</button></div></div>`:
- t.status!=='Completed'?`<button data-edit-wait="${esc(t.id)}">${controlIcon('timer')} Waiting on…</button>`:''}${t.parentId?`<p><button class="linkbutton" id="parent-task">↑ Open parent task</button></p>`:''}${blocks.length?`<div class="shipment-blockers"><strong>Blocked by</strong>${blocks.map(b=>`<button type="button" data-open-blocker="${esc(b.id)}">${esc(taskHeading(b))} ${controlIcon('arrow')}</button>`).join('')}</div>`:''}</div><div class="work-steps"><details class="quick-more task-checklist" ${children.length||focus==='checklist'?'open':''}><summary>Checklist${children.length?' · '+done+'/'+children.length:''}</summary>${children.length?`<progress class="shipment-progress" aria-label="Checklist completion" max="${children.length}" value="${done}"></progress>`:''}<div class="section-title checklist-add-area"><h3 class="visually-hidden">Add to checklist</h3>${t.status==='Completed'?'':`<button id="show-checklist-add" type="button" aria-controls="checklist-add-editor" aria-expanded="false">${controlIcon('plus')} Add step</button><div id="checklist-add-editor" hidden><form id="inline-subtask" class="inline-form"><input name="title" required maxlength="180" aria-label="New subtask" placeholder="Add a step…"><button>Add</button></form><details class="step-handoff"><summary>Optional assignment</summary><label class="field">Group<select name="step-team" form="inline-subtask"><option value="">Keep in this checklist</option>${options(TEAMS.filter(name=>name!==t.team),'')}</select></label><label class="field">Member<select name="step-owner" form="inline-subtask"><option value="">Default assignment</option>${options(USERS,'')}</select></label></details></div>`}</div>${shipmentChecklist(children,next)}</details></div></div><details class="quick-more task-thread"><summary>Linked email ${emails.length?' · '+emails.length:''}</summary><div class="section-title"><h3>Conversations</h3><button id="link-email">Link email</button>${pendingReply(t,threads)?'<button id="mark-mail-reviewed">Mark replies reviewed</button>':''}</div>${emails.map(e=>`<div class="note"><strong>${esc(e.subject)}</strong><small>${esc(e.from)}</small>${emailBodyHTML(e)}${attachmentButtons(e)}<button data-reply="${e.id}">${e.connectionId?'Reply':'Draft reply'} ↗</button></div>`).join('')||'<p class="muted">No emails linked to this task.</p>'}</details><details class="quick-more"><summary>Activity & internal notes</summary><form id="internal-note-form" class="inline-form"><input name="note" required maxlength="1000" placeholder="Add internal note" aria-label="Internal note"><button type="submit">Post</button></form>${t.activity.map(a=>`<p class="muted">${esc(a.text)} · ${a.actor?esc(a.actor)+' · ':''}${esc(fmt(a.date))} ${a.emailId&&state.emails.some(e=>e.id===a.emailId)?`<button data-source-email="${esc(a.emailId)}">Source email</button>`:''}</p>`).join('')||'<p class="muted">No activity yet.</p>'}</details><details class="quick-more"><summary>Task settings</summary><div class="actions"><button id="edit-task">Dependencies & sharing</button>${s?'<button id="share-task">Shipment update preview</button>':''}<button id="delete-task" class="danger">Delete task</button></div></details>`,`<button type="button" id="task-customer-update">${controlIcon('mail')} Customer update</button>${t.status!=='Completed'?'<button id="complete-task" class="primary">Mark complete</button>':''}`,true);
- $('#internal-note-form').onsubmit=e=>{e.preventDefault();const note=e.target.elements.note.value.trim();if(!note)return;activity(t,'Internal note: '+note);save();render();taskDetail(id);};
+ t.status!=='Completed'?`<button data-edit-wait="${esc(t.id)}">${controlIcon('timer')} Waiting on…</button>`:''}${t.parentId?`<p><button class="linkbutton" id="parent-task">↑ Open parent task</button></p>`:''}${blocks.length?`<div class="shipment-blockers"><strong>Blocked by</strong>${blocks.map(b=>`<button type="button" data-open-blocker="${esc(b.id)}">${esc(taskHeading(b))} ${controlIcon('arrow')}</button>`).join('')}</div>`:''}</div><div class="work-steps"><details class="quick-more task-checklist" ${children.length||focus==='checklist'?'open':''}><summary>Checklist${children.length?' · '+done+'/'+children.length:''}</summary>${children.length?`<progress class="shipment-progress" aria-label="Checklist completion" max="${children.length}" value="${done}"></progress>`:''}<div class="section-title checklist-add-area"><h3 class="visually-hidden">Add to checklist</h3>${t.status==='Completed'?'':`<button id="show-checklist-add" type="button" aria-controls="checklist-add-editor" aria-expanded="false">${controlIcon('plus')} Add step</button><div id="checklist-add-editor" hidden><form id="inline-subtask" class="inline-form"><input name="title" required maxlength="180" aria-label="New subtask" placeholder="Add a step…"><button>Add</button></form><details class="step-handoff"><summary>Optional assignment</summary><label class="field">Group<select name="step-team" form="inline-subtask"><option value="">Keep in this checklist</option>${options(TEAMS.filter(name=>name!==t.team),'')}</select></label><label class="field">Member<select name="step-owner" form="inline-subtask"><option value="">Default assignment</option>${options(USERS,'')}</select></label></details></div>`}</div>${shipmentChecklist(children,next)}</details></div></div><details class="quick-more task-thread"><summary>Linked email ${emails.length?' · '+emails.length:''}</summary><div class="section-title"><h3>Conversations</h3><button id="link-email">Link email</button>${pendingReply(t,threads)?'<button id="mark-mail-reviewed">Mark replies reviewed</button>':''}</div>${emails.map(e=>`<div class="note"><strong>${esc(e.subject)}</strong><small>${esc(e.from)}</small>${emailBodyHTML(e)}${attachmentButtons(e)}<button data-reply="${e.id}">${e.connectionId?'Reply':'Draft reply'} ↗</button></div>`).join('')||'<p class="muted">No emails linked to this task.</p>'}</details><details class="quick-more"><summary>Activity & internal notes</summary><form id="internal-note-form" class="inline-form"><input name="note" required maxlength="1000" placeholder="Add internal note" aria-label="Internal note">${mentionPicker()}<button type="submit">Post</button></form>${t.activity.map(a=>`<p class="muted">${esc(a.text)} · ${a.actor?esc(a.actor)+' · ':''}${esc(fmt(a.date))} ${a.emailId&&state.emails.some(e=>e.id===a.emailId)?`<button data-source-email="${esc(a.emailId)}">Source email</button>`:''}</p>`).join('')||'<p class="muted">No activity yet.</p>'}</details><details class="quick-more"><summary>Task settings</summary><div class="actions"><button id="edit-task">Dependencies & sharing</button>${s?'<button id="share-task">Shipment update preview</button>':''}<button id="delete-task" class="danger">Delete task</button></div></details>`,`<button type="button" id="task-customer-update">${controlIcon('mail')} Customer update</button>${t.status!=='Completed'?'<button id="complete-task" class="primary">Mark complete</button>':''}`,true);
+ $('#internal-note-form').onsubmit=e=>{e.preventDefault();const note=e.target.elements.note.value.trim();if(!note)return;postInternalNote(t,note);save();render();taskDetail(id);};
+ bindMentionPicker($('#internal-note-form'));
  $('#task-customer-update').onclick=()=>taskCustomerUpdate(t,children,cutoffThreads.filter(thread=>thread.taskIds.includes(id)||t.shipmentId&&thread.shipmentIds.includes(t.shipmentId)));
  bindAttachments();
  bindTaskShortcuts(t,children);
@@ -564,6 +612,7 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
   };
   control.onchange=()=>{
    const key=control.name,value=control.value.trim();
+   const {owner:previousOwner,team:previousTeam}=t;
    if(key==='title'&&!value){control.value=t.title;return toast('Enter a task title.');}
    if((t[key]||'')===value&&key!=='priority')return;
    if(key==='status'){
@@ -572,7 +621,8 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
    }else if(key==='team')setTaskGroup(state.tasks,t,value);
    else t[key]=value;
    if(key==='priority')t.priorityOverride=true;
-   activity(t,'Updated '+control.labels[0].textContent.trim().split(/\s+/).slice(0,key==='nextAction'?2:1).join(' ').toLowerCase());
+   if(key==='owner'||key==='team')recordTaskRouting(t,previousOwner,previousTeam);
+   else activity(t,'Updated '+control.labels[0].textContent.trim().split(/\s+/).slice(0,key==='nextAction'?2:1).join(' ').toLowerCase());
    save();render();
    if(key==='status'||key==='owner'||key==='team'){taskDetail(id);return;}
    if(key==='nextAction'&&$('#finish-next-step'))$('#finish-next-step').hidden=!!value;
@@ -627,6 +677,7 @@ ${t.status==='Waiting'?`<div class="task-wait-summary"><strong>Waiting on ${esc(
   const member=event.target.elements['step-owner'].value;
   const step=newTaskRecord({title,parentId:id,shipmentId:t.shipmentId,team:group||t.team,owner:member||(group?'Unassigned':t.owner),clientId:t.clientId,customer:taskCustomer(t)});
   state.tasks.push(step);
+  recordTaskRouting(step,member?'Unassigned':step.owner,t.team);
   activity(t,'Subtask added');save();render();taskDetail(id);showAddStep();
  });
  $('#parent-task')?.addEventListener('click',()=>taskDetail(t.parentId));
@@ -1194,6 +1245,10 @@ function download(name,content,type){const url=URL.createObjectURL(new Blob([con
 function personalAlerts(){
  const owner=myOwner();if(!owner)return [];
  const now=Date.now(),threads=conversations(),alerts=[];
+ const personId=state.people.find(person=>person.name===owner)?.id;
+ if(personId)for(const task of state.tasks)for(const entry of task.activity){
+  if(entry.recipientIds?.includes(personId))alerts.push({id:entry.eventId,task,label:entry.notice,weight:85,date:entry.date,actor:entry.actor});
+ }
  for(const t of state.tasks.filter(t=>t.owner===owner&&t.status!=='Completed')){
   const add=(kind,key,label,weight)=>alerts.push({id:JSON.stringify([t.id,kind,key]),task:t,label,weight});
   const reply=pendingReply(t,threads);
@@ -1202,7 +1257,7 @@ function personalAlerts(){
   if(t.followUp&&+new Date(t.followUp)<=now)add('followup',t.followUp,'Follow-up due',80);
   if(t.status==='Waiting'&&!t.followUp)add('waiting',t.waitingSince||t.createdAt,'Waiting without reminder',60);
  }
- return alerts.sort((a,b)=>b.weight-a.weight);
+ return alerts.sort((a,b)=>b.weight-a.weight||(b.date||'').localeCompare(a.date||''));
 }
 function notificationButton(){
  const alerts=personalAlerts(),seen=new Set(personalState('alert-read').ids||[]),count=alerts.filter(a=>!seen.has(a.id)).length;
@@ -1210,7 +1265,7 @@ function notificationButton(){
 }
 function openNotifications(){
  const alerts=personalAlerts(),seen=new Set(personalState('alert-read').ids||[]);
- openDialog('Notifications',`<p class="muted">Your active tasks · reminders and replies</p>${alerts.map((a,i)=>`<div class="today-row"><div><strong>${esc(taskHeading(a.task))}</strong><small>${seen.has(a.id)?'':'New · '}${esc(a.label)}</small></div><button data-alert-index="${i}">Review</button></div>`).join('')||'<p>No current alerts for your assigned tasks.</p>'}`,alerts.length?'<button id="read-alerts">Mark all read</button>':'');
+ openDialog('Notifications',`<p class="muted">Your active tasks · reminders and replies</p>${alerts.map((a,i)=>`<div class="today-row"><div><strong>${esc(taskHeading(a.task))}</strong><small>${seen.has(a.id)?'':'New · '}${esc(a.label)}${a.actor?' · '+esc(a.actor):''}</small></div><button data-alert-index="${i}">Review</button></div>`).join('')||'<p>No current alerts for your assigned tasks.</p>'}`,alerts.length?'<button id="read-alerts">Mark all read</button>':'');
  const mark=items=>{items.forEach(a=>seen.add(a.id));setPersonalState('alert-read',{ids:[...seen].slice(-2000)});};
  document.querySelectorAll('[data-alert-index]').forEach(b=>b.onclick=()=>{const a=alerts[Number(b.dataset.alertIndex)];mark([a]);render();taskDetail(a.task.id);});
  $('#read-alerts')?.addEventListener('click',()=>{mark(alerts);render();openNotifications();});
@@ -1420,7 +1475,7 @@ function batchCapture(){
  form.onsubmit=e=>{e.preventDefault();const items=refs(),prefix=form.elements.prefix.value.trim();if(!items.length||items.length>50||items.some(x=>(prefix+' '+x).trim().length>180))return toast('Enter 1–50 references, with titles up to 180 characters.');
  const workflow=form.elements.workflow.value,steps=[...form.querySelectorAll('[name=workflowStep]:checked')].map(x=>x.value);
  const clientId=form.elements.customerChoice?.value||'';
- for(const ref of items){const task=newTaskRecord({title:(prefix+' '+ref).trim(),ourReference:ref,team:form.elements.group.value,owner:form.elements.member.value,due:form.elements.due.value,clientId,workflow});state.tasks.push(task);addWorkflowSteps(task,steps);}
+ for(const ref of items){const task=newTaskRecord({title:(prefix+' '+ref).trim(),ourReference:ref,team:form.elements.group.value,owner:form.elements.member.value,due:form.elements.due.value,clientId,workflow});state.tasks.push(task);recordTaskRouting(task,'Unassigned',task.team);addWorkflowSteps(task,steps);}
  save();$('#detail').close();page='workspace';captureOpen=false;render();toast(items.length+' tasks created');};
 }
 function focusComposer(){
@@ -1494,7 +1549,7 @@ function bindComposer(email){
   }
   if(form.elements.customerChoice.value){task.clientId=form.elements.customerChoice.value;task.customer='';}
   if(data.get('capturePriority')!=='Normal')task.priorityOverride=true;
-  state.tasks.push(task);addWorkflowSteps(task,steps);
+  state.tasks.push(task);recordTaskRouting(task,'Unassigned',task.team);addWorkflowSteps(task,steps);
   if(email){
    addMailLink(email,task.id);task.mailReviewedAt=email.date||new Date().toISOString();captureEmailId='';mailActionDraft=null;
    if(inboxFilter==='Inbox'&&draft?.returnToInbox)nextInboxMessage(mailKey(email));
@@ -1583,9 +1638,11 @@ function editCardValue(button){
  };
  editor.onchange=()=>{
   const value=editor.value.trim();
+  const {owner:previousOwner,team:previousTeam}=task;
   if(key==='team')setTaskGroup(state.tasks,task,value);
   else task[key]=value;
-  activity(task,'Updated '+({nextAction:'next action',due:'requested date',cutoff:'hard cutoff'}[key]||key));
+  if(key==='owner'||key==='team')recordTaskRouting(task,previousOwner,previousTeam);
+  else activity(task,'Updated '+({nextAction:'next action',due:'requested date',cutoff:'hard cutoff'}[key]||key));
   save();render();
  };
  editor.focus();
@@ -1807,7 +1864,9 @@ async function connectedReply(email,draft,prefill,taskUpdateId,followUpTaskId){
 }
 
 function myOwner(){
- return cloud.workspace?state.people.find(p=>p.email.toLowerCase()===cloud.user?.email?.toLowerCase())?.name:'Ignacio';
+ if(!cloud.workspace)return 'Ignacio';
+ const email=cloud.user?.email?.toLowerCase();
+ return email?state.people.find(p=>p.email?.toLowerCase()===email)?.name:undefined;
 }
 function clientOptions(id){
  return '<option value="">No linked client</option>'+state.clients.map(c=>`<option value="${esc(c.id)}" ${c.id===id?'selected':''}>${esc(c.name)}</option>`).join('');
@@ -1914,13 +1973,15 @@ function editRows(ids,key,value){
  for(const id of ids){
   const task=state.tasks.find(t=>t.id===id);
   if(!task)continue;
+  const {owner:previousOwner,team:previousTeam}=task;
   if(key==='status'){
    const issue=moveTask(state.tasks,id,value);
    if(issue){skipped.push(task.title+' · '+issue);continue;}
   }else if(key==='team')setTaskGroup(state.tasks,task,value);
   else task[key]=value.trim();
   if(key==='priority')task.priorityOverride=true;
-  activity(task,'Updated '+(key==='waitingOn'?'waiting on':key));
+  if(key==='owner'||key==='team')recordTaskRouting(task,previousOwner,previousTeam);
+  else activity(task,'Updated '+(key==='waitingOn'?'waiting on':key));
  }
  save();render();
  if(skipped.length)toast(skipped.join(' / '));

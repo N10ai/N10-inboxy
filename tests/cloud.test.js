@@ -4,12 +4,12 @@ import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
 const bundle=await build({entryPoints:['app.js'],bundle:true,format:'iife',write:false});
 const source=bundle.outputFiles[0].text;
-async function app(session=false,fixture={}){
+async function app(session=false,fixture={},email='operator@example.invalid'){
  const dom=new JSDOM('<div id="app"></div><dialog id="detail"></dialog><div id="toast"></div>',{url:'https://n10ai.github.io/N10-inboxy/',runScripts:'dangerously',pretendToBeVisual:true});
  const w=dom.window;w.structuredClone=structuredClone;w.Response=Response;w.Headers=Headers;w.Request=Request;w.scrollTo=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  const requests=[];let revision=0;const templates=new Map();
  const snapshot={version:1,revision:0,groups:[{id:'ops',name:'Ops',description:'',members:[]}],people:[],tasks:[],shipments:[],emails:[],drafts:[],...fixture};
- if(session){w.localStorage.setItem('sb-hifqekelvzgquuputfzd-auth-token',JSON.stringify({access_token:'test-token',refresh_token:'test-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'10000000-0000-4000-8000-000000000001',email:'operator@example.invalid'}}));w.localStorage.setItem('inboxy.selectedWorkspace','20000000-0000-4000-8000-000000000001');}
+ if(session){w.localStorage.setItem('sb-hifqekelvzgquuputfzd-auth-token',JSON.stringify({access_token:'test-token',refresh_token:'test-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'10000000-0000-4000-8000-000000000001',email}}));w.localStorage.setItem('inboxy.selectedWorkspace','20000000-0000-4000-8000-000000000001');}
  w.fetch=async(url,opts={})=>{requests.push({url:String(url),body:opts.body});let data=null;const path=new URL(url).pathname;
  if(path.endsWith('/inboxy-mail'))data={providers:{gmail:{label:'Gmail',configured:false,callback:'https://callback.invalid',clientIdSecret:'GOOGLE_MAIL_CLIENT_ID',clientSecretSecret:'GOOGLE_MAIL_CLIENT_SECRET'}},connections:[]};
  else if(path.endsWith('/workspaces'))data=[{id:'20000000-0000-4000-8000-000000000001',name:'Test Operations',revision}];
@@ -829,3 +829,78 @@ test('phone board selects a full-width status and retains it when the board rere
 });
 
 test('batch capture creates independent admissions with selected steps',async()=>{const {dom,w,snapshot}=await app(true);try{const doc=w.document;doc.querySelector('#new-task').click();doc.querySelector('#batch-create').click();const form=doc.querySelector('#batch-capture');form.elements.refs.value='A001\nA002\nA001';form.elements.prefix.value='Admission';form.elements.workflow.value='FTZ · Admission (214)';form.elements.workflow.dispatchEvent(new w.Event('change'));form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,100));const parents=snapshot.tasks.filter(t=>!t.parentId);assert.equal(parents.length,2);for(const parent of parents)assert.equal(snapshot.tasks.filter(t=>t.parentId===parent.id).length,3);}finally{dom.window.close();}});
+
+test('personal alerts rank overdue work and flag waiting tasks without reminders',async()=>{
+ const tasks=[
+  {id:'waiting',title:'Confirm warehouse tally',team:'Ops',owner:'Ana',status:'Waiting'},
+  {id:'overdue',title:'Submit admission',team:'Ops',owner:'Ana',status:'Up next',due:'2020-01-01'},
+  {id:'other',title:'Other owner’s task',team:'Ops',owner:'Unassigned',status:'Waiting'},
+  {id:'scheduled',title:'Scheduled follow-up',team:'Ops',owner:'Ana',status:'Waiting',followUp:'2099-01-01'}
+ ];
+ const {dom,w}=await app(true,{tasks:tasks.map(task=>({priority:"Normal",dependencies:[],notes:[],activity:[],...task})),people:[
+  {id:'legacy',name:'Dispatch'},
+  {id:'operator',name:'Ana',email:'operator@example.invalid'}
+ ]});
+ try{
+  const doc=w.document;
+  const bell=()=>doc.querySelector('#notifications');
+  assert.ok(bell(),doc.querySelector("#auth-message")?.textContent || "Notifications button missing");
+  assert.equal(bell().getAttribute('aria-label'),'Notifications (2 unread)');
+  bell().click();
+  const rows=()=>[...doc.querySelectorAll('#detail .today-row small')].map(row=>row.textContent);
+  assert.deepEqual(rows(),['New · Overdue','New · Waiting without reminder']);
+  doc.querySelector('[data-alert-index="0"]').click();
+  assert.match(doc.querySelector('#detail').textContent,/Submit admission/);
+  assert.equal(bell().getAttribute('aria-label'),'Notifications (1 unread)');
+  doc.querySelector('#detail [data-close]').click();
+  bell().click();
+  doc.querySelector('#read-alerts').click();
+  assert.deepEqual(rows(),['Overdue','Waiting without reminder']);
+  assert.equal(bell().getAttribute('aria-label'),'Notifications (0 unread)');
+ }finally{dom.window.close();}
+});
+
+test('task communication reaches the teammate after reloading the shared snapshot',async()=>{
+ const people=[
+  {id:'actor',name:'Ana',email:'operator@example.invalid'},
+  {id:'recipient',name:'Sam Lee',email:'sam@example.invalid'}
+ ];
+ const groups=[
+  {id:'ops',name:'Ops',members:['Ana']},
+  {id:'warehouse',name:'Warehouse',members:['Sam Lee']}
+ ];
+ const author=await app(true,{people,groups});
+ const doc=author.w.document;
+ try{
+  doc.querySelector('#new-task').click();
+  const form=doc.querySelector('#inline-capture');
+  form.elements.title.value='Check the warehouse tally';
+  form.elements.member.value='Sam Lee';
+  form.dispatchEvent(new author.w.Event('submit',{bubbles:true,cancelable:true}));
+  doc.querySelector('[data-task] .card-open').click();
+  const set=(name,value)=>{
+   const field=doc.querySelector('#inline-properties [name='+name+']');
+   field.value=value;
+   field.dispatchEvent(new author.w.Event('change'));
+  };
+  set('owner','Ana');
+  set('owner','Sam Lee');
+  set('team','Warehouse');
+  const note=doc.querySelector('#internal-note-form');
+  note.elements.note.value='@[Sam Lee] please verify the piece count.';
+  note.dispatchEvent(new author.w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(resolve=>setTimeout(resolve,100));
+  assert.equal(doc.querySelector('#notifications').getAttribute('aria-label'),'Notifications (0 unread)');
+  const recipient=await app(true,structuredClone(author.snapshot),'sam@example.invalid');
+  try{
+   const recipientDoc=recipient.w.document;
+   const bell=recipientDoc.querySelector('#notifications');
+   assert.equal(bell.getAttribute('aria-label'),'Notifications (4 unread)');
+   bell.click();
+   const labels=[...recipientDoc.querySelectorAll('#detail .today-row small')].map(row=>row.textContent);
+   for(const label of ['New assignment','Task reassigned','Department handoff · Warehouse','Mentioned you']){
+    assert.ok(labels.includes('New · '+label+' · Ana'),labels.join(', '));
+   }
+  }finally{recipient.dom.window.close();}
+ }finally{author.dom.window.close();}
+});

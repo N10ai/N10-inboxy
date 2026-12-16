@@ -32,6 +32,8 @@ html body #app .shell .sidebar .nav button:active{transform:scale(.98)}
 html body #app .shell .topbar{border:0!important;background:transparent!important;box-shadow:none!important}
 html body #app .shell .topbar .search{border-radius:999px!important;max-width:460px}
 html body #app .shell .topbar-right button{border-radius:999px!important}
+html body #app .topbar-right #notifications{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0}
+html body #app #notifications small{position:absolute;top:0;right:0;min-width:16px;padding:1px 3px;border-radius:999px;background:var(--ui-text);color:var(--ui-panel);font-size:10px;line-height:14px;text-align:center}
 html body #app .shell .glass-dock{border:1px solid var(--ui-line)!important;border-radius:24px!important;background:color-mix(in srgb,var(--ui-panel) 88%,transparent)!important;backdrop-filter:blur(24px) saturate(140%);box-shadow:0 8px 30px #0002!important}
 html body #app .shell .glass-dock button{border-radius:16px!important;min-width:44px;min-height:44px;transition:background .16s ease}
 html body #app .shell .glass-dock button.active{background:var(--ui-hover)!important}
