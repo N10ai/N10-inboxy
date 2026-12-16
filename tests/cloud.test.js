@@ -7,7 +7,7 @@ const source=bundle.outputFiles[0].text;
 async function app(session=false,fixture={}){
  const dom=new JSDOM('<div id="app"></div><dialog id="detail"></dialog><div id="toast"></div>',{url:'https://n10ai.github.io/N10-inboxy/',runScripts:'dangerously',pretendToBeVisual:true});
  const w=dom.window;w.structuredClone=structuredClone;w.Response=Response;w.Headers=Headers;w.Request=Request;w.scrollTo=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
- const requests=[];let revision=0;
+ const requests=[];let revision=0;const templates=new Map();
  const snapshot={version:1,revision:0,groups:[{id:'ops',name:'Ops',description:'',members:[]}],people:[],tasks:[],shipments:[],emails:[],drafts:[],...fixture};
  if(session){w.localStorage.setItem('sb-hifqekelvzgquuputfzd-auth-token',JSON.stringify({access_token:'test-token',refresh_token:'test-refresh',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'10000000-0000-4000-8000-000000000001',email:'operator@example.invalid'}}));w.localStorage.setItem('inboxy.selectedWorkspace','20000000-0000-4000-8000-000000000001');}
  w.fetch=async(url,opts={})=>{requests.push({url:String(url),body:opts.body});let data=null;const path=new URL(url).pathname;
@@ -15,6 +15,7 @@ async function app(session=false,fixture={}){
  else if(path.endsWith('/workspaces'))data=[{id:'20000000-0000-4000-8000-000000000001',name:'Test Operations',revision}];
  else if(path.endsWith('/workspace_members'))data={role:'owner'};
  else if(path.endsWith('/workspace_access'))data=[];
+ else if(path.endsWith('/workflow_templates')){if(opts.method==='POST'){const row=JSON.parse(opts.body);templates.set(row.name,row.steps);}data=[...templates].map(([name,steps])=>({name,steps}));}
  else if(path.endsWith('/inboxy_load'))data={...snapshot,revision};
  else if(path.endsWith('/inboxy_save')){const body=JSON.parse(opts.body);assert.equal(body.expected_revision,revision);Object.assign(snapshot,body.snapshot);data=++revision;}
  return new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}});};
@@ -34,12 +35,12 @@ test('pickup workflow creates selected subtasks and checks them off from the par
   form.elements.title.value='Pickup for ABC Imports';
   form.elements.workflow.value='Pickup';
   form.elements.workflow.dispatchEvent(new w.Event('change'));
-  assert.equal(form.elements.workflowStep.length,6);
-  form.elements.workflowStep[5].checked=false;
+  assert.equal(form.elements.workflowStep.length,3);
+  form.elements.workflowStep[2].checked=false;
   form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
   await new Promise(r=>setTimeout(r,100));
   const [parent,...steps]=snapshot.tasks;
-  assert.equal(steps.length,5);
+  assert.equal(steps.length,2);
   assert.ok(steps.every(step=>step.parentId===parent.id && step.team===parent.team));
   w.document.querySelector(`[data-task="${parent.id}"]`).click();
   w.document.querySelector(`[data-complete-child="${steps[0].id}"]`).click();
@@ -73,7 +74,7 @@ test('FTZ filter includes admissions and their steps, and the reference is searc
   reference.dispatchEvent(new w.Event('change'));
   doc.querySelector('[data-close]').click();
   assert.equal(admission.workflow,'FTZ · Admission (214)');
-  assert.equal(snapshot.tasks.filter(task=>task.parentId===admission.id).length,5);
+  assert.equal(snapshot.tasks.filter(task=>task.parentId===admission.id).length,3);
   doc.querySelector('#ftz-filter').click();
   assert.equal(doc.querySelectorAll('#task-results [data-task]').length,1);
   const search=doc.querySelector('#search');
@@ -100,6 +101,7 @@ test('custom FTZ steps are used for new tasks and follow-up queue isolates activ
   settings().querySelectorAll('[name="step"]')[1].value='Check carrier tally';
   settings().querySelector('[data-step-index="1"][data-step-move="-1"]').click();
   submit(settings());
+  await new Promise(resolve=>setTimeout(resolve,100));
   doc.querySelector('[data-page="workspace"]').click();
   doc.querySelector('#new-task').click();
   const task=doc.querySelector('#inline-capture');
