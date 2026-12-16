@@ -1,0 +1,44 @@
+html body #app .action-row-copy .card-open{display:block;text-align:left;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ui-text)!important}
+html body #app .action-row-copy .task-email-subject{align-self:start;justify-self:start;max-width:100%;min-width:0;font-size:12px!important;padding:2px 0!important;background:transparent!important;border:0!important;color:var(--ui-muted)!important}
+html body #app .action-row-copy .task-email-subject span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #app .action-row-copy .task-created{font-size:11px!important;color:var(--ui-muted)!important}
+html body #app .action-row-controls button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;min-height:32px}
+html body #app .action-row-controls button:hover{background:var(--ui-hover)!important}
+html body #app .action-row-controls select{border-radius:999px!important}
+html body #app .sidebar-group-edit{opacity:.35}
+html body #app .sidebar-group-row:hover .sidebar-group-edit,html body #app .sidebar-group-edit:focus-visible{opacity:1}
+html body #app .action-row:focus-within{background:var(--ui-hover)}
+html body #app .action-row-copy small:empty{display:none}
+html body #app .task-bulk-tools:not([open]){margin-bottom:4px}
+html body #app .today-grid .panel{box-shadow:none!important}
+html body #app .today-row .actions button{border-radius:9px!important}
+@media(pointer:coarse){html body #app .sidebar-group-edit{opacity:1}html body #app .action-row-controls button{min-height:40px}}
+
+html body #app .planning-bar{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px!important;background:transparent!important;border:0!important;padding:6px 0!important}
+html body #app .planning-more{position:relative;min-width:0}
+html body #app .planning-more summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:8px 12px;border-radius:10px;color:var(--ui-muted)}
+html body #app .planning-more summary::-webkit-details-marker{display:none}
+html body #app .planning-more summary:hover{background:var(--ui-hover)}
+html body #app .planning-more summary svg{width:16px;height:16px}
+html body #app .planning-more-content{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-top:6px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-panel);box-shadow:var(--ui-shadow)}
+html body #app .planning-more-content .view-actions{flex-basis:100%}
+html body #app .task-group-label{font-size:12px!important;font-weight:550!important;color:var(--ui-muted)!important;margin:22px 0 6px!important}
+html body #app .task-group-label small{margin-left:6px;font-weight:400}
+
+/* Floating workspace chrome, with opaque fallback and safe-area spacing. */
+html body #app .shell .sidebar{border-radius:22px!important;border:1px solid var(--ui-line)!important;background:color-mix(in srgb,var(--ui-panel) 88%,transparent)!important;backdrop-filter:blur(24px) saturate(130%);box-shadow:0 8px 32px #00000012!important}
+html body #app .shell .sidebar .nav button{border-radius:12px!important;min-height:38px;transition:background .16s ease,transform .16s ease}
+html body #app .shell .sidebar .nav button:active{transform:scale(.98)}
+html body #app .shell .topbar{border:0!important;background:transparent!important;box-shadow:none!important}
+html body #app .shell .topbar .search{border-radius:999px!important;max-width:460px}
+html body #app .shell .topbar-right button{border-radius:999px!important}
+html body #app .shell .glass-dock{border:1px solid var(--ui-line)!important;border-radius:24px!important;background:color-mix(in srgb,var(--ui-panel) 88%,transparent)!important;backdrop-filter:blur(24px) saturate(140%);box-shadow:0 8px 30px #0002!important}
+html body #app .shell .glass-dock button{border-radius:16px!important;min-width:44px;min-height:44px;transition:background .16s ease}
+html body #app .shell .glass-dock button.active{background:var(--ui-hover)!important}
+html body #detail:not(.task-dialog){border-radius:24px!important;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+html body #detail .batch-capture{display:grid;gap:14px}
+html body #detail .batch-capture textarea{min-height:140px;resize:vertical;font:inherit;line-height:1.65}
+html body #detail .batch-capture .capture-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:761px){html body #app .shell .sidebar{margin:10px 0 10px 10px;max-height:calc(100dvh - 20px)}}
+@media(max-width:760px){html body #app .shell .glass-dock{left:12px!important;right:12px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;width:auto!important;padding:5px!important;gap:2px!important}html body #app .shell .glass-dock button{flex:1;min-width:0;padding:6px 2px!important}html body #app .shell .glass-dock button span{font-size:10px!important}html body #app .shell .main{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}html body #app .shell .sidebar{border-radius:0 24px 24px 0!important}html body #detail .batch-capture .capture-row{grid-template-columns:1fr 1fr}html body #detail .batch-capture input,html body #detail .batch-capture select,html body #detail .batch-capture textarea{font-size:16px!important}html body #detail:not(.task-dialog){max-height:calc(100dvh - 20px)}}
+@media(prefers-reduced-motion:reduce){html body #app .shell button{transition:none!important}}
