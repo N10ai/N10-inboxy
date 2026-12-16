@@ -1,0 +1,26 @@
+html body #app .action-row-copy .card-open{display:block;text-align:left;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ui-text)!important}
+html body #app .action-row-copy .task-email-subject{align-self:start;justify-self:start;max-width:100%;min-width:0;font-size:12px!important;padding:2px 0!important;background:transparent!important;border:0!important;color:var(--ui-muted)!important}
+html body #app .action-row-copy .task-email-subject span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #app .action-row-copy .task-created{font-size:11px!important;color:var(--ui-muted)!important}
+html body #app .action-row-controls button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;min-height:32px}
+html body #app .action-row-controls button:hover{background:var(--ui-hover)!important}
+html body #app .action-row-controls select{border-radius:999px!important}
+html body #app .sidebar-group-edit{opacity:.35}
+html body #app .sidebar-group-row:hover .sidebar-group-edit,html body #app .sidebar-group-edit:focus-visible{opacity:1}
+html body #app .action-row:focus-within{background:var(--ui-hover)}
+html body #app .action-row-copy small:empty{display:none}
+html body #app .task-bulk-tools:not([open]){margin-bottom:4px}
+html body #app .today-grid .panel{box-shadow:none!important}
+html body #app .today-row .actions button{border-radius:9px!important}
+@media(pointer:coarse){html body #app .sidebar-group-edit{opacity:1}html body #app .action-row-controls button{min-height:40px}}
+
+html body #app .planning-bar{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px!important;background:transparent!important;border:0!important;padding:6px 0!important}
+html body #app .planning-more{position:relative;min-width:0}
+html body #app .planning-more summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:8px 12px;border-radius:10px;color:var(--ui-muted)}
+html body #app .planning-more summary::-webkit-details-marker{display:none}
+html body #app .planning-more summary:hover{background:var(--ui-hover)}
+html body #app .planning-more summary svg{width:16px;height:16px}
+html body #app .planning-more-content{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-top:6px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-panel);box-shadow:var(--ui-shadow)}
+html body #app .planning-more-content .view-actions{flex-basis:100%}
+html body #app .task-group-label{font-size:12px!important;font-weight:550!important;color:var(--ui-muted)!important;margin:22px 0 6px!important}
+html body #app .task-group-label small{margin-left:6px;font-weight:400}
