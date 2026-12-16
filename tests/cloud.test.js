@@ -941,3 +941,24 @@ test('the task editor saves dependencies in place and filters close from the key
   assert.equal(JSON.parse(w.localStorage.getItem('inboxy.workspace.v1')).tasks.find(task=>task.id==='t1').dependencies.length,0);
  }finally{dom.window.close();}
 });
+
+test('shipment booking and schedule save on the existing shipment and appear in its details',async()=>{
+ const {dom,w,snapshot}=await app(true,{shipments:[{id:'booking',reference:'SHP-101',customer:'Coastal',route:'Miami to Quito',container:'LEGACY',publicStatus:'Booked'}]});
+ try{
+  const doc=w.document;
+  doc.querySelector('[data-page="operations"]').click();
+  assert.equal(doc.querySelector('h1').textContent,'Shipments');
+  doc.querySelector('[data-edit-shipment="booking"]').click();
+  const form=doc.querySelector('#shipment-form');
+  assert.equal(form.elements.container.value,'LEGACY');
+  const fields={bookingReference:'BOOK-789',carrier:'Carrier A',service:'Flight 14',etd:'2027-01-05',eta:'2027-01-06'};
+  for(const [key,value] of Object.entries(fields))form.elements[key].value=value;
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(resolve=>setTimeout(resolve,100));
+  for(const [key,value] of Object.entries(fields))assert.equal(snapshot.shipments[0][key],value);
+  assert.equal(snapshot.shipments.length,1);
+  doc.querySelector('[data-shipment="booking"]').click();
+  assert.match(doc.querySelector('#detail .shipment-booking').textContent,/BOOK-789/);
+  assert.deepEqual([...doc.querySelectorAll('#detail .shipment-schedule time')].map(item=>item.dateTime),[fields.etd,fields.eta]);
+ }finally{dom.window.close();}
+});
