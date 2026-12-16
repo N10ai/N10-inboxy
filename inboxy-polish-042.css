@@ -102,3 +102,91 @@ html body #detail.task-dialog .task-checklist .shipment-progress{height:4px!impo
 html body #app .email-rich,html body #detail .email-rich{font-size:14px;line-height:1.65;color:inherit;overflow-wrap:anywhere;overflow-x:auto;max-width:100%;padding:12px 0}
 .email-rich table{border-collapse:collapse;max-width:100%;font-size:inherit}.email-rich td,.email-rich th{border:1px solid var(--ui-line);padding:6px;vertical-align:top}.email-rich a{color:inherit;text-decoration:underline}.email-rich blockquote{border-left:2px solid var(--ui-line);margin:8px 0;padding-left:12px}.email-rich p{margin:0 0 12px}.email-rich pre{white-space:pre-wrap}.email-plain{white-space:pre-wrap;overflow-wrap:anywhere}
 html body #detail.task-dialog .task-action-brief{border:1px solid var(--ui-line)!important;border-radius:20px!important;padding:8px!important;background:var(--ui-panel)!important}html body #detail.task-dialog .task-next-value>button{border:0!important;background:transparent!important;text-align:left!important;min-height:56px!important;width:100%}html body #detail.task-dialog .task-next-value>button small{display:none!important}html body #detail.task-dialog .task-next-value.is-empty>button strong{font-weight:400!important;color:var(--ui-muted)!important}html body #detail.task-dialog .task-next-value textarea{border:0!important;background:transparent!important;resize:vertical;min-height:64px;font-size:16px!important}html body #detail.task-dialog .task-summary-pair{display:flex!important;flex-wrap:wrap!important}html body #detail.task-dialog .task-summary-pair>*{flex:0 1 auto!important;min-width:0!important}
+
+/* Task controls share a single scrolling surface. */
+html body #detail.task-dialog {
+  overflow: hidden;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+}
+html body #detail.task-dialog .dialog-body {
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+html body #detail.task-dialog .dialog-head button[data-close] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+html body #detail.task-dialog .task-settings-inline {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+}
+#detail .task-settings-inline legend { padding-inline: 6px; font-weight: 550; }
+#detail .task-dependencies {
+  max-height: 13rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#detail .task-dependencies label { overflow-wrap: anywhere; }
+#detail .task-management { margin-block: 10px; }
+#detail .shortcut-actions { flex-wrap: wrap; }
+#detail .shortcut-date-fields > label { min-width: 0; }
+#detail .shortcut-date-fields input { min-width: 0; max-width: 100%; }
+
+@keyframes inboxy-surface-enter {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #detail[open], #detail .task-shortcut-editor, #app #workspace-filters:not([hidden]) {
+    animation: inboxy-surface-enter 160ms ease-out both;
+  }
+  #app :is(.glass-dock, .reader-actions) button, #detail .task-shortcut-bar button {
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #app .mobile-nav-open .sidebar { animation: none !important; }
+}
+@media (max-width: 760px) {
+  html body #app .workspace-filters:not([hidden]) {
+    position: static !important;
+    max-height: none;
+    overflow: visible !important;
+    margin: 8px 0 12px !important;
+    border: 1px solid var(--ui-line);
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+  html body #detail.task-dialog {
+    width: calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+  html body #detail.task-dialog :is(.task-shortcut-bar, .checklist-shortcuts) button,
+  html body #detail.task-dialog :is(.dialog-footer, .shortcut-actions) button,
+  html body #detail.task-dialog .quick-more > summary,
+  html body #app .reader-actions > button,
+  html body #app .reader-actions .mail-more > summary {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  html body #detail.task-dialog .task-shortcut-bar > button { flex: 1 1 auto; }
+  html body #detail.task-dialog .checklist-shortcuts { gap: 0; }
+  html body #detail.task-dialog .task-dependencies .check-row { min-height: 44px; }
+  html body #detail.task-dialog :is(input:not([type=checkbox]), select, textarea),
+  html body #app :is(.mail-search, .home-ai-composer textarea, #inline-capture input, #inline-capture select, #inline-capture textarea) {
+    font-size: 16px !important;
+  }
+  html body #detail.task-dialog .task-summary-pair select { min-height: 44px; font-size: 16px !important; }
+  html body #detail.task-dialog .dialog-footer {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+}

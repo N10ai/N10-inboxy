@@ -886,7 +886,8 @@ test('task communication reaches the teammate after reloading the shared snapsho
   set('owner','Ana');
   set('owner','Sam Lee');
   set('team','Warehouse');
-  const note=doc.querySelector('#internal-note-form');
+  doc.querySelector('.task-shortcut-bar [data-task-shortcut="notes"]').click();
+  const note=doc.querySelector('.task-shortcut-editor');
   note.elements.note.value='@[Sam Lee] please verify the piece count.';
   note.dispatchEvent(new author.w.Event('submit',{bubbles:true,cancelable:true}));
   await new Promise(resolve=>setTimeout(resolve,100));
@@ -903,4 +904,32 @@ test('task communication reaches the teammate after reloading the shared snapsho
    }
   }finally{recipient.dom.window.close();}
  }finally{author.dom.window.close();}
+});
+
+test('the task editor saves dependencies in place and filters close from the keyboard',async()=>{
+ const {dom,w}=await app();
+ try{
+  const doc=w.document;
+  doc.querySelector('#demo-mode').click();
+  const filter=doc.querySelector('#workspace-filter-toggle');
+  filter.click();
+  const field=doc.querySelector('#team');
+  field.focus();
+  field.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  assert.equal(doc.querySelector('#workspace-filters').hidden,true);
+  assert.equal(filter.getAttribute('aria-expanded'),'false');
+  assert.equal(doc.activeElement,filter);
+
+  doc.querySelector('[data-task="t1"] .card-open').click();
+  const dialog=doc.querySelector('#detail');
+  const settings=dialog.querySelector('[data-task-section="details"]');
+  assert.equal(settings.open,false);
+  settings.open=true;
+  dialog.querySelector('[name="dependency"][value="t2"]').checked=false;
+  dialog.querySelector('#save-task-settings').click();
+  assert.equal(dialog.open,true);
+  assert.equal(dialog.querySelector('[data-task-section="details"]').open,true);
+  assert.equal(dialog.querySelector('[name="dependency"][value="t2"]').checked,false);
+  assert.equal(JSON.parse(w.localStorage.getItem('inboxy.workspace.v1')).tasks.find(task=>task.id==='t1').dependencies.length,0);
+ }finally{dom.window.close();}
 });
