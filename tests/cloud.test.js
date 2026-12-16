@@ -1073,3 +1073,21 @@ test('forgot password requests a recovery link without requiring a password',asy
   assert.match(doc.querySelector('#recovery-status').textContent,/If an account exists/);
  }finally{dom.window.close();}
 });
+
+test('removing an assignment profile keeps tasks and clears that person from groups',async()=>{
+ const person={id:'member',name:'Dispatch',email:'dispatch@example.invalid',role:'Member'};
+ const task={id:'task',title:'Verify tally',team:'Ops',owner:'Dispatch',status:'Up next',priority:'Normal',notes:[],activity:[],dependencies:[]};
+ const {dom,w,snapshot}=await app(true,{people:[person],groups:[{id:'ops',name:'Ops',members:['Dispatch']}],tasks:[task]});
+ try{
+  const doc=w.document;
+  doc.querySelector('[data-page="groups"]').click();
+  doc.querySelector('[data-edit-person="member"]').click();
+  doc.querySelector('#remove-person').click();
+  doc.querySelector('#confirm-remove-person').click();
+  await new Promise(resolve=>setTimeout(resolve,100));
+  assert.deepEqual(snapshot.people,[]);
+  assert.deepEqual(snapshot.groups[0].members,[]);
+  assert.equal(snapshot.tasks[0].owner,'Unassigned');
+  assert.equal(snapshot.tasks[0].title,'Verify tally');
+ }finally{dom.window.close();}
+});
