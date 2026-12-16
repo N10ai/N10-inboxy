@@ -962,3 +962,45 @@ test('shipment booking and schedule save on the existing shipment and appear in 
   assert.deepEqual([...doc.querySelectorAll('#detail .shipment-schedule time')].map(item=>item.dateTime),[fields.etd,fields.eta]);
  }finally{dom.window.close();}
 });
+
+test('shipment mode controls booking fields and multiple distinct threads can link to one shipment',async()=>{
+ const emails=['Airline confirmation','Customer request','Trucker update'].map((subject,index)=>({id:'mail-'+index,subject,from:'dispatch@example.invalid',body:'Update',date:'2027-01-01T08:00:00Z'}));
+ const {dom,w,snapshot}=await app(true,{emails,shipments:[{id:'freight',reference:'SHP-200',customer:'Coastal',publicStatus:'Booked'}]});
+ try{
+  const doc=w.document;
+  doc.querySelector('[data-page="operations"]').click();
+  doc.querySelector('[data-edit-shipment="freight"]').click();
+  const form=doc.querySelector('#shipment-form');
+  const set=(name,value)=>{form.elements[name].value=value;form.elements[name].dispatchEvent(new w.Event('change'));};
+  const visible=key=>!form.querySelector('[data-booking-field="'+key+'"]').hidden;
+  set('mode','Air');
+  assert.equal(visible('awb'),true);
+  assert.equal(visible('seal'),false);
+  set('mode','Ground');
+  assert.equal(visible('pickup'),true);
+  assert.equal(visible('awb'),false);
+  set('mode','Ocean');
+  set('direction','Export');
+  set('serviceType','LCL');
+  assert.equal(visible('pol'),true);
+  assert.equal(visible('container'),false);
+  set('serviceType','FCL');
+  assert.equal(visible('container'),true);
+  assert.equal(visible('seal'),true);
+  set('container','ABCU1234567');
+  set('seal','SEAL-1');
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  doc.querySelector('[data-shipment="freight"]').click();
+  doc.querySelector('#link-shipment-emails').click();
+  const picker=doc.querySelector('#shipment-email-form');
+  for(const item of picker.querySelectorAll('[name="conversation"]'))item.checked=true;
+  picker.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.equal(snapshot.shipments[0].direction,'Export');
+  assert.equal(snapshot.shipments[0].seal,'SEAL-1');
+  assert.equal(doc.querySelectorAll('#detail [data-operation-email]').length,3);
+  assert.ok(snapshot.emails.every(email=>email.shipmentIds?.includes('freight')));
+  doc.querySelector('#link-shipment-emails').click();
+  assert.equal(doc.querySelectorAll('#shipment-email-form [name="conversation"]').length,0);
+ }finally{dom.window.close();}
+});

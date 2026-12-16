@@ -183,3 +183,7 @@ html body :is(#app,#detail) button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 400px) {
   .shipment-booking-fields { grid-template-columns: minmax(0,1fr); }
 }
+
+#detail .shipment-email-options { max-height: 45dvh; overflow: auto; margin-top: 8px; }
+#detail .shipment-email-options .check-row:not([hidden]) { min-height: 44px; }
+#detail .shipment-email-options span { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
