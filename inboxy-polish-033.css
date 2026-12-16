@@ -1,0 +1,15 @@
+html body #app .action-row-copy .card-open{display:block;text-align:left;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ui-text)!important}
+html body #app .action-row-copy .task-email-subject{align-self:start;justify-self:start;max-width:100%;min-width:0;font-size:12px!important;padding:2px 0!important;background:transparent!important;border:0!important;color:var(--ui-muted)!important}
+html body #app .action-row-copy .task-email-subject span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #app .action-row-copy .task-created{font-size:11px!important;color:var(--ui-muted)!important}
+html body #app .action-row-controls button{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;min-height:32px}
+html body #app .action-row-controls button:hover{background:var(--ui-hover)!important}
+html body #app .action-row-controls select{border-radius:999px!important}
+html body #app .sidebar-group-edit{opacity:.35}
+html body #app .sidebar-group-row:hover .sidebar-group-edit,html body #app .sidebar-group-edit:focus-visible{opacity:1}
+html body #app .action-row:focus-within{background:var(--ui-hover)}
+html body #app .action-row-copy small:empty{display:none}
+html body #app .task-bulk-tools:not([open]){margin-bottom:4px}
+html body #app .today-grid .panel{box-shadow:none!important}
+html body #app .today-row .actions button{border-radius:9px!important}
+@media(pointer:coarse){html body #app .sidebar-group-edit{opacity:1}html body #app .action-row-controls button{min-height:40px}}
