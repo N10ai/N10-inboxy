@@ -187,3 +187,43 @@ html body :is(#app,#detail) button:disabled { opacity: .5; cursor: default; }
 #detail .shipment-email-options { max-height: 45dvh; overflow: auto; margin-top: 8px; }
 #detail .shipment-email-options .check-row:not([hidden]) { min-height: 44px; }
 #detail .shipment-email-options span { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  html body #app .shell .glass-dock {
+    --dock-active: #e7e7e7;
+    --dock-muted: #5f5f5f;
+    --dock-ink: #212121;
+    gap: 3px !important;
+    padding: 5px !important;
+    border-radius: 24px !important;
+  }
+  html[data-inboxy-theme=dark] body #app .shell .glass-dock {
+    --dock-active: #303030;
+    --dock-muted: #aaa;
+    --dock-ink: #eee;
+  }
+  html body #app .shell .glass-dock > button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    min-height: 48px;
+    padding: 4px 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    border-radius: 18px !important;
+    color: var(--dock-muted) !important;
+    box-shadow: none !important;
+  }
+  html body #app .shell .glass-dock > button:is([aria-current=page],[aria-expanded=true]) {
+    background: var(--dock-active) !important;
+    color: var(--dock-ink) !important;
+    font-weight: 600 !important;
+  }
+  html body #app .shell .glass-dock > button :is(span,svg) {
+    background: transparent !important;
+    color: inherit !important;
+  }
+  html body #app .shell .glass-dock > button svg { width: 20px; height: 20px; }
+  html body #app .shell .glass-dock > button span { line-height: 1.15; white-space: nowrap; }
+}
