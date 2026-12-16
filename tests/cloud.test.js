@@ -363,7 +363,8 @@ test('quick capture saves and reuses customers and Customers replaces Shipments 
   assert.equal(snapshot.clients.length,1);
   assert.ok(snapshot.tasks.every(task=>task.clientId===snapshot.clients[0].id));
   assert.equal(doc.querySelector('[data-page="shipments"]'),null);
-  doc.querySelector('.glass-dock [data-page="customers"]').click();
+  doc.querySelector('#mobile-menu-toggle').click();
+  doc.querySelector('#workspace-sidebar [data-page="customers"]').click();
   const search=doc.querySelector('#customer-directory-search');
   search.value='Coastal';
   search.dispatchEvent(new w.Event('input'));
