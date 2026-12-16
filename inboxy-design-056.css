@@ -1,0 +1,166 @@
+/* Shared Inboxy surfaces, typography and controls. */
+:root {
+  --ui-bg: #fff;
+  --ui-panel: #fff;
+  --ui-raised: #f3f3f3;
+  --ui-hover: #ededed;
+  --ui-line: #dedede;
+  --ui-text: #171717;
+  --ui-muted: #666;
+  --ui-action: #242424;
+  --ui-on-action: #fff;
+  --surface-radius: 20px;
+  --control-radius: 12px;
+}
+html[data-inboxy-theme=dark] {
+  --ui-bg: #101010;
+  --ui-panel: #171717;
+  --ui-raised: #242424;
+  --ui-hover: #303030;
+  --ui-line: #343434;
+  --ui-text: #f4f4f4;
+  --ui-muted: #ababab;
+  --ui-action: #ebebeb;
+  --ui-on-action: #171717;
+}
+
+html body #app :is(.shell,.main,.content,.topbar,.auth-shell) {
+  background: var(--ui-bg) !important;
+  color: var(--ui-text) !important;
+}
+html body #app :is(.heading h1,.auth-card h1) {
+  font-size: clamp(24px, 4vw, 35px) !important;
+  line-height: 1.15;
+  font-weight: 600 !important;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+html body #app :is(.panel,.auth-card,.group-tile,.person-row,.customer-tile,.workspace-choice) {
+  background: var(--ui-panel) !important;
+  color: var(--ui-text) !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: var(--surface-radius) !important;
+  box-shadow: none !important;
+  min-width: 0;
+}
+html body #app :is(.group-tile,.person-row) :is(h2,strong,p,small) {
+  color: inherit !important;
+  overflow-wrap: anywhere;
+}
+html body #app :is(.group-tile,.person-row) :is(p,small) { opacity: .75; }
+html body #app :is(.group-tile,.person-row,.workspace-choice) button:hover,
+html body #app :is(button.person-row,button.workspace-choice):hover {
+  background: var(--ui-hover) !important;
+}
+html body #app :is(.group-symbol,.group-number,.space-id,.radar-number,.avatar) {
+  background: var(--ui-raised) !important;
+  color: var(--ui-text) !important;
+  box-shadow: none !important;
+}
+html body #app .group-progress-ring { --group-color: var(--ui-action) !important; }
+html body #app :is(.group-create,.customer-empty,.phone-board-empty,.drop-placeholder) {
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  border-color: var(--ui-line) !important;
+  border-radius: var(--control-radius) !important;
+}
+html body #app :is(.mail-list,.mail-body,.mail-message,.customer-picker-panel,.planning-more-content),
+html body #detail:not(.task-dialog) :is(.note,.quick-more,.public-preview,.command-menu) {
+  background: var(--ui-panel) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-line) !important;
+  border-radius: var(--surface-radius) !important;
+  box-shadow: none !important;
+}
+html body #app :is(.mail-message,.mail-row,.action-row,.today-row,.person-row) {
+  overflow-wrap: anywhere;
+}
+html body :is(#app,#detail) :is(.badge,.smart-label,.group-chip,.pill) {
+  background: var(--ui-raised) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-line) !important;
+  border-radius: 999px !important;
+}
+
+html body #app :is(.home-ai-composer,.page-workspace #inline-capture:not([hidden]),.mail-reader #inline-capture:not([hidden])) {
+  background: var(--ui-raised) !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: var(--surface-radius) !important;
+  box-shadow: none !important;
+}
+html body #app .page-workspace #inline-capture:not([hidden]) {
+  position: static !important;
+  transform: none !important;
+  width: 100% !important;
+  max-height: none !important;
+  max-width: none !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+  margin: 0 0 14px !important;
+}
+html body #app #inline-capture input[name=title] {
+  min-height: 44px !important;
+  padding-inline: 4px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body #app #inline-capture :is(.capture-extras,.capture-submit-group) {
+  border-color: var(--ui-line) !important;
+}
+html body #app .home-dock,
+html body #app .shell .glass-dock {
+  background: color-mix(in srgb, var(--ui-panel) 92%, transparent) !important;
+  border-color: var(--ui-line) !important;
+  box-shadow: 0 8px 24px #0002 !important;
+}
+html body #app :is(.settings-nav,.segments) { max-width: 100%; }
+html body #app .settings-nav { flex-wrap: wrap; }
+html body #detail:not(.task-dialog) {
+  background: var(--ui-panel) !important;
+  border-radius: var(--surface-radius) !important;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+}
+html body #detail:not(.task-dialog) :is(.dialog-head,.dialog-body,.dialog-footer) {
+  background: var(--ui-panel) !important;
+}
+html body #detail:not(.task-dialog) .dialog-head [data-close] {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+html body #detail:not(.task-dialog) .dialog-footer,
+html body #app :is(.capture-submit-group,.filter-actions,.mail-bulk-bar,.selection-bar) {
+  flex-wrap: wrap;
+}
+html body :is(#app,#detail) :is(button.primary,#mail-compose) { border-radius: 999px !important; }
+html body :is(#app,#detail) :is(button,summary,input,select,textarea):focus-visible {
+  outline: 2px solid var(--ui-muted) !important;
+  outline-offset: 2px;
+}
+html body :is(#app,#detail) button:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  #app :is(.capture-heading,.mail-reader,.settings-nav) { animation: inboxy-surface-enter 160ms ease-out both; }
+}
+@media (max-width: 760px) {
+  html body #app :is(.toolbar,.inbox-toolbar,.capture-template-bar,.settings-nav,.action-row-controls) {
+    flex-wrap: wrap;
+  }
+  html body #app :is(.toolbar,.settings-nav,.filter-actions,.mail-bulk-bar,.reader-actions,.auth-card) button,
+  html body #detail:not(.task-dialog) :is(.dialog-footer,.dialog-head) button {
+    min-height: 44px !important;
+  }
+  html body #app .page-workspace #inline-capture:not([hidden]) { padding: 12px !important; }
+  html body #app #inline-capture :is(.capture-row,.capture-options) { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  html body #app #inline-capture :is(.capture-quick-field,.capture-options > *) { min-width: 0; }
+  html body #app .main :is(select,textarea,input:not([type=checkbox]):not([type=radio])),
+  html body #app .auth-card input,
+  html body #detail:not(.task-dialog) :is(select,textarea,input:not([type=checkbox]):not([type=radio])) {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+  html body #detail:not(.task-dialog) .dialog-footer { padding-bottom: max(10px,env(safe-area-inset-bottom)) !important; }
+  html body #app :is(.selection-bar,.mail-bulk-bar) { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  html body #app #inline-capture :is(.capture-row,.capture-options) { grid-template-columns: minmax(0,1fr) !important; }
+}
