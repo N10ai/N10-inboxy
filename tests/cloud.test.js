@@ -234,6 +234,8 @@ test('workspace access can add the same teammate to the assignment list',async()
   await new Promise(resolve=>setTimeout(resolve,100));
   assert.ok(requests.some(r=>r.url.endsWith('/rpc/inboxy_grant_access')&&JSON.parse(r.body).e==='dispatch@example.invalid'));
   assert.equal(snapshot.people[0].name,'Dispatch teammate');
+  assert.equal(doc.querySelector('#invite-ready').hidden,false);
+  assert.match(doc.querySelector('#invite-message').value,/dispatch@example.invalid/);
  }finally{dom.window.close();}
 });
 
@@ -1028,5 +1030,29 @@ test('shipment paste fills empty fields and a pasted list creates linked tasks o
   assert.equal(snapshot.shipments.length,1);
   assert.deepEqual(snapshot.tasks.map(task=>task.title),['Verify booking','Send documents']);
   assert.ok(snapshot.tasks.every(task=>task.shipmentId===snapshot.shipments[0].id));
+ }finally{dom.window.close();}
+});
+
+test('deleting a parent removes nested subtasks and preserves email and surviving task links',async()=>{
+ const base={team:'Ops',owner:'Unassigned',status:'Up next',priority:'Normal',notes:[],activity:[],dependencies:[]};
+ const tasks=[
+  {...base,id:'parent',title:'Parent'},
+  {...base,id:'child',title:'Child',parentId:'parent'},
+  {...base,id:'grandchild',title:'Grandchild',parentId:'child'},
+  {...base,id:'survivor',title:'Survivor',dependencies:['parent','grandchild']}
+ ];
+ const emails=[{id:'email',subject:'Linked',from:'test@example.invalid',body:'Text',date:'2026-01-01',taskIds:['child','survivor']}];
+ const {dom,w,snapshot}=await app(true,{tasks,emails});
+ try{
+  const doc=w.document;
+  doc.querySelector('[data-task="parent"] .card-open').click();
+  doc.querySelector('[aria-label="More task details"]').click();
+  doc.querySelector('#delete-task').click();
+  assert.match(doc.querySelector('#detail').textContent,/includes 2 subtasks/);
+  doc.querySelector('#confirm-delete-tasks').click();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.deepEqual(snapshot.tasks.map(task=>task.id),['survivor']);
+  assert.deepEqual(snapshot.tasks[0].dependencies,[]);
+  assert.deepEqual(snapshot.emails[0].taskIds,['survivor']);
  }finally{dom.window.close();}
 });

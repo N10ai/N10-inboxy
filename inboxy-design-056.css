@@ -227,3 +227,21 @@ html body :is(#app,#detail) button:disabled { opacity: .5; cursor: default; }
   html body #app .shell .glass-dock > button svg { width: 20px; height: 20px; }
   html body #app .shell .glass-dock > button span { line-height: 1.15; white-space: nowrap; }
 }
+
+html body #app .mail-reader .email-rich { color: var(--ui-text) !important; }
+html body #app .mail-reader .email-rich :is(table,td,th) { color: inherit !important; }
+html body #app .mail-reader .email-rich th { background: var(--ui-raised); }
+#detail #invite-ready { margin-top: 14px; }
+#detail #invite-message { width: 100%; }
+@media (min-width: 761px) {
+  html body #app .page-inbox :is(.mail-list,.mail-reader) { min-width: 0; }
+  html body #app .page-inbox .heading { margin-bottom: 12px !important; }
+  html body #app .page-inbox .inbox-toolbar { gap: 8px; }
+  html body #app .mail-reader .conversation-header { padding: 14px 16px !important; }
+  html body #app .mail-reader .reader-actions { margin-top: 10px; }
+  html body #app .mail-reader .mail-body { line-height: 1.65; }
+  html body #app .mail-row.selected {
+    background: var(--ui-hover) !important;
+    box-shadow: inset 2px 0 var(--ui-muted) !important;
+  }
+}
