@@ -1187,7 +1187,7 @@ function ftzTemplateStorageKey(){
  return ['inboxy.ftz-templates.v1',cloud.workspace?.id||'demo',cloud.user?.id||'local'].join('.');
 }
 let sharedTemplates={};let sharedTemplateWorkspace='';
-async function loadSharedTemplates(){if(!cloud.workspace)return;const id=cloud.workspace.id;const {data,error}=await client.from('workflow_templates').select('name,steps').eq('workspace_id',id);if(error){toast('Shared templates unavailable: '+error.message);return;}if(cloud.workspace?.id!==id)return;sharedTemplates=Object.fromEntries(data.map(row=>[row.name,row.steps]));sharedTemplateWorkspace=id;if(page==='settings'&&settingsTab==='Templates'&&!document.activeElement?.matches('input,textarea,select'))renderTemplateSettings();}
+async function loadSharedTemplates(){if(!cloud.workspace)return;const id=cloud.workspace.id;const {data,error}=await client.from('workflow_templates').select('name,steps').eq('workspace_id',id);if(error){toast('Shared templates unavailable: '+error.message);return;}if(cloud.workspace?.id!==id)return;sharedTemplates=Object.fromEntries((Array.isArray(data)?data:[]).map(row=>[row.name,row.steps]));sharedTemplateWorkspace=id;if(page==='settings'&&settingsTab==='Templates'&&!document.activeElement?.matches('input,textarea,select'))renderTemplateSettings();}
 function ftzOverrides(){
  if(cloud.workspace)return sharedTemplateWorkspace===cloud.workspace.id?{...sharedTemplates}:{};
  try {return JSON.parse(localStorage.getItem(ftzTemplateStorageKey()))||{};}
