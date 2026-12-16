@@ -201,7 +201,7 @@ function allowNavigation(){
 }
 function openCommandMenu(){
  openDialog('Quick actions',`<div class="command-menu"><input id="command-query" aria-label="Find an action" placeholder="Find an action…" autocomplete="off"><div id="command-results"></div></div>`);
- const commands=[['New task','plus',()=>focusComposer()],['Ask Inboxy','today',()=>openCopilot()],['Today · priorities and follow-ups','today',()=>go('today')],['Email inbox','mail',()=>go('inbox')],['Workspace · all tasks','Board',()=>go('workspace')],['Operations','Board',()=>go('operations')],['Customers','customer',()=>go('customers')],['Team workload','workload',()=>go('workload')],['Groups & people','people',()=>go('groups')],['Settings','sliders',()=>go('settings')]];
+ const commands=[['New task','plus',()=>focusComposer()],['Batch tasks','plus',()=>batchCapture()],['Ask Inboxy','today',()=>openCopilot()],['Today · priorities and follow-ups','today',()=>go('today')],['Email inbox','mail',()=>go('inbox')],['Workspace · all tasks','Board',()=>go('workspace')],['Operations','Board',()=>go('operations')],['Customers','customer',()=>go('customers')],['Team workload','workload',()=>go('workload')],['Groups & people','people',()=>go('groups')],['Settings','sliders',()=>go('settings')]];
  function go(p){page=p;captureOpen=false;captureEmailId='';mailActionDraft=null;if(p==='inbox'){mailReading=false;inboxFilter='Inbox';}if(p==='workspace'){team='All teams';owner='All owners';query='';}render();}
  const input=$('#command-query'),results=$('#command-results');
  function draw(){results.innerHTML='';commands.filter(c=>c[0].toLowerCase().includes(input.value.toLowerCase())).forEach(c=>{const b=document.createElement('button');b.type='button';b.innerHTML=controlIcon(c[1])+'<span>'+esc(c[0])+'</span>';b.onclick=()=>{$('#detail').close();c[2]();};results.append(b);});if(!results.children.length)results.textContent='No matching actions.';}
@@ -1309,7 +1309,7 @@ function composerHTML(email){
  const defaultMember=(email?mailActionDraft?.owner:'')||(scope==='My next actions'?myOwner():owner);
  const member=USERS.includes(defaultMember)?defaultMember:'Unassigned';
  return `<form id="inline-capture" class="inline-capture" data-context="${esc(email?.id||'workspace')}" ${email||captureOpen?'':'hidden'}>
-  <div class="capture-heading"><div><strong>${email?'Turn email into task':'Create task'}</strong><small>${email?'Email and attachments stay linked':'Capture now, refine later'}</small></div><button type="button" id="capture-close" aria-label="Close task composer">${controlIcon('close')}</button></div>
+  <div class="capture-heading"><div><strong>${email?'Turn email into task':'Create task'}</strong><small>${email?'Email and attachments stay linked':'Capture now, refine later'}</small></div>${email?'':'<button type="button" id="batch-create">Batch</button>'}<button type="button" id="capture-close" aria-label="Close task composer">${controlIcon('close')}</button></div>
   ${email&&cloud.workspace?`<div class="ai-capture"><button type="button" id="analyze-email">✦ Analyze with AI</button><small>Shares this email text with OpenAI for suggestions.</small><div id="ai-capture-result" role="status"></div></div>`:''}
   <div class="capture-row">
    <input name="title" aria-label="New task title" maxlength="180" required placeholder="Shipment ref or task title" value="${esc((email?(mailActionDraft?.title||email.subject):'').slice(0,180))}">
@@ -1332,12 +1332,24 @@ function composerHTML(email){
    </div>
  </form>`;
 }
+function batchCapture(){
+ openDialog('Batch tasks',`<form id="batch-capture" class="batch-capture"><p class="muted">Enter one reference per line. Shared details apply to every task.</p><label class="field">References<textarea name="refs" rows="7" required placeholder="214-001&#10;214-002&#10;214-003"></textarea></label><label class="field">Task prefix<input name="prefix" maxlength="80" placeholder="e.g. Admission 214"></label><div class="capture-row"><label class="field">Group<select name="group">${options(TEAMS,TEAMS.includes(team)?team:TEAMS[0])}</select></label><label class="field">Owner<select name="member">${options(USERS,myOwner()||'Unassigned')}</select></label><label class="field">Due<input name="due" type="date"></label></div>${customerPicker('',{composer:true})}${workflowPicker()}<p id="batch-count" role="status"></p><button class="primary" type="submit">Create tasks</button></form>`);
+ const form=$('#batch-capture');bindWorkflow(form);bindCustomerPicker(form);
+ const refs=()=>[...new Set(form.elements.refs.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean))];
+ form.elements.refs.oninput=()=>$('#batch-count').textContent=refs().length+' unique tasks';
+ form.onsubmit=e=>{e.preventDefault();const items=refs(),prefix=form.elements.prefix.value.trim();if(!items.length||items.length>50||items.some(x=>(prefix+' '+x).trim().length>180))return toast('Enter 1–50 references, with titles up to 180 characters.');
+ const workflow=form.elements.workflow.value,steps=[...form.querySelectorAll('[name=workflowStep]:checked')].map(x=>x.value);
+ const clientId=form.querySelector('[name=clientId]')?.value||'';
+ for(const ref of items){const task=newTaskRecord({title:(prefix+' '+ref).trim(),ourReference:ref,team:form.elements.group.value,owner:form.elements.member.value,due:form.elements.due.value,clientId,workflow});state.tasks.push(task);addWorkflowSteps(task,steps);}
+ save();$('#detail').close();page='workspace';captureOpen=false;render();toast(items.length+' tasks created');};
+}
 function focusComposer(){
  page='workspace';captureOpen=true;render();
  $('#inline-capture [name=title]').focus();
 }
 function bindComposer(email){
  const form=$('#inline-capture');
+ $('#batch-create')?.addEventListener('click',batchCapture);
  $('#capture-close')?.addEventListener('click',()=>$('#cancel-task-capture')?.click());
  $('#cancel-task-capture')?.addEventListener('click',()=>{
   form.reset();form.querySelector('.capture-extras').open=false;setCustomerChoice(form,'');
