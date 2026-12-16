@@ -301,7 +301,7 @@ test('transport template creates a checklist and task card reveals one inline ed
   }
   form.elements.workflow.value='Drayage';
   form.elements.workflow.dispatchEvent(new w.Event('change'));
-  assert.equal(form.querySelector('[data-workflow-steps]').open,false);
+  assert.equal(form.querySelector('[data-workflow-steps]').open,true);
   form.elements.workflowStep[0].checked=false;
   form.elements.title.value='Pull container ABC';
   form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
@@ -319,7 +319,7 @@ test('transport template creates a checklist and task card reveals one inline ed
   await new Promise(resolve=>setTimeout(resolve,100));
   assert.equal(snapshot.tasks[0].workflow,'Drayage');
   assert.equal(snapshot.tasks[0].nextAction,'Call terminal');
-  assert.equal(snapshot.tasks.filter(item=>item.parentId===snapshot.tasks[0].id).length,4);
+  assert.equal(snapshot.tasks.filter(item=>item.parentId===snapshot.tasks[0].id).length,2);
   assert.equal(doc.querySelectorAll('#task-results [data-task]').length,1);
   const parent=snapshot.tasks[0];
   doc.querySelector('[data-close]').click();
@@ -826,3 +826,5 @@ test('phone board selects a full-width status and retains it when the board rere
   assert.equal(selected().dataset.status,'In progress');
  }finally{dom.window.close();}
 });
+
+test('batch capture creates independent admissions with selected steps',async()=>{const {dom,w,snapshot}=await app(true);try{const doc=w.document;doc.querySelector('#new-task').click();doc.querySelector('#batch-create').click();const form=doc.querySelector('#batch-capture');form.elements.refs.value='A001\nA002\nA001';form.elements.prefix.value='Admission';form.elements.workflow.value='FTZ · Admission (214)';form.elements.workflow.dispatchEvent(new w.Event('change'));form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,100));const parents=snapshot.tasks.filter(t=>!t.parentId);assert.equal(parents.length,2);for(const parent of parents)assert.equal(snapshot.tasks.filter(t=>t.parentId===parent.id).length,3);}finally{dom.window.close();}});
