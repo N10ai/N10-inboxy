@@ -1335,7 +1335,7 @@ function composerHTML(email){
 function batchCapture(){
  openDialog('Batch tasks',`<form id="batch-capture" class="batch-capture"><p class="muted">Enter one reference per line. Shared details apply to every task.</p><label class="field">References<textarea name="refs" rows="7" required placeholder="214-001&#10;214-002&#10;214-003"></textarea></label><label class="field">Task prefix<input name="prefix" maxlength="80" placeholder="e.g. Admission 214"></label><div class="capture-row"><label class="field">Group<select name="group">${options(TEAMS,TEAMS.includes(team)?team:TEAMS[0])}</select></label><label class="field">Owner<select name="member">${options(USERS,myOwner()||'Unassigned')}</select></label><label class="field">Due<input name="due" type="date"></label></div>${customerPicker('',{composer:true})}${workflowPicker()}<p id="batch-count" role="status"></p><button class="primary" type="submit">Create tasks</button></form>`);
  const form=$('#batch-capture');bindWorkflow(form);bindCustomerPicker(form);
- const refs=()=>[...new Set(form.elements.refs.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean))];
+ const refs=()=>[...new Set(form.elements.refs.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
  form.elements.refs.oninput=()=>$('#batch-count').textContent=refs().length+' unique tasks';
  form.onsubmit=e=>{e.preventDefault();const items=refs(),prefix=form.elements.prefix.value.trim();if(!items.length||items.length>50||items.some(x=>(prefix+' '+x).trim().length>180))return toast('Enter 1–50 references, with titles up to 180 characters.');
  const workflow=form.elements.workflow.value,steps=[...form.querySelectorAll('[name=workflowStep]:checked')].map(x=>x.value);
