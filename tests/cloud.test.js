@@ -309,10 +309,11 @@ test('transport template creates a checklist and task card reveals one inline ed
   const task=doc.querySelector('#inline-properties');
   assert.equal(task.querySelectorAll('[data-task-field]:not([hidden])').length,0);
   assert.equal(task.querySelector('[data-task-section="details"]').open,false);
-  task.querySelector('[data-property="nextAction"]').click();
-  task.querySelector('[name="nextAction"]').value='Call terminal';
-  task.querySelector('[name="nextAction"]').dispatchEvent(new w.Event('change'));
-  assert.match(task.querySelector('[data-property="nextAction"]').textContent,/Call terminal/);
+  const action=task.querySelector('#task-action-form');
+  action.elements.nextAction.value='Call terminal';
+  action.elements.nextAction.dispatchEvent(new w.Event('input'));
+  action.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  assert.equal(action.elements.nextAction.value,'Call terminal');
   assert.equal(task.querySelector('#finish-next-step').hidden,true);
   assert.ok(task.querySelector('.task-assignment select[name="owner"]'));
   assert.ok(task.querySelector('.task-assignment select[name="team"]'));
@@ -691,7 +692,11 @@ test('linked email subject sits between the task title and customer and opens th
   assert.match(subject.nextElementSibling.textContent,/Coastal/);
   assert.equal(subject.textContent.trim(),email.subject);
   card.querySelector('.card-open').click();
-  assert.equal(doc.querySelector('#detail .task-email-subject').nextElementSibling.classList.contains('customer-picker'),true);
+  const editor = doc.querySelector('#detail');
+  assert.equal(editor.querySelector('.task-shortcut-bar').children.length,7);
+  editor.querySelector('[aria-label="More task details"]').click();
+  assert.equal(editor.querySelector('[data-task-section="details"]').open,true);
+  assert.equal(editor.querySelector('.task-email-subject').nextElementSibling.classList.contains('customer-picker'),true);
   doc.querySelector('[data-close]').click();
   doc.querySelector('[data-view="List"]').click();
   const listSubject=doc.querySelector('.action-row .task-email-subject');
@@ -924,7 +929,8 @@ test('the task editor saves dependencies in place and filters close from the key
   const dialog=doc.querySelector('#detail');
   const settings=dialog.querySelector('[data-task-section="details"]');
   assert.equal(settings.open,false);
-  settings.open=true;
+  dialog.querySelector('[aria-label="More task details"]').click();
+  assert.equal(settings.open,true);
   dialog.querySelector('[name="dependency"][value="t2"]').checked=false;
   dialog.querySelector('#save-task-settings').click();
   assert.equal(dialog.open,true);
