@@ -1004,3 +1004,29 @@ test('shipment mode controls booking fields and multiple distinct threads can li
   assert.equal(doc.querySelectorAll('#shipment-email-form [name="conversation"]').length,0);
  }finally{dom.window.close();}
 });
+
+test('shipment paste fills empty fields and a pasted list creates linked tasks once',async()=>{
+ const {dom,w,snapshot}=await app(true);
+ try{
+  const doc=w.document;
+  doc.querySelector('[data-page="operations"]').click();
+  doc.querySelector('#new-shipment').click();
+  const form=doc.querySelector('#shipment-form');
+  form.elements.carrier.value='Existing carrier';
+  form.elements.bookingText.value='Shipment reference: SHP-400\nCustomer: Coastal\nAWB #: 123-45678901\nFlight: AA 939\nCarrier: Other carrier\nETD: 2027-01-05';
+  doc.querySelector('#apply-shipment-paste').click();
+  assert.equal(form.elements.mode.value,'Air');
+  assert.equal(form.elements.awb.value,'123-45678901');
+  assert.equal(form.elements.carrier.value,'Existing carrier');
+  assert.equal(form.elements.etd.value,'2027-01-05');
+  doc.querySelector('#shipment-task-template').value='Air Export';
+  doc.querySelector('#insert-shipment-template').click();
+  assert.match(form.elements.shipmentTasks.value,/booking/i);
+  form.elements.shipmentTasks.value='1. Verify booking\n- Send documents\nVerify booking';
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(resolve=>setTimeout(resolve,150));
+  assert.equal(snapshot.shipments.length,1);
+  assert.deepEqual(snapshot.tasks.map(task=>task.title),['Verify booking','Send documents']);
+  assert.ok(snapshot.tasks.every(task=>task.shipmentId===snapshot.shipments[0].id));
+ }finally{dom.window.close();}
+});
