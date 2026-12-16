@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
 const bundle=await build({entryPoints:['app.js'],bundle:true,format:'iife',write:false});
 const source=bundle.outputFiles[0].text;
-async function app(session=false,fixture={},email='operator@example.invalid'){
+async function app(session=false,fixture={},email='operator@example.invalid',role='owner'){
  const dom=new JSDOM('<div id="app"></div><dialog id="detail"></dialog><div id="toast"></div>',{url:'https://n10ai.github.io/N10-inboxy/',runScripts:'dangerously',pretendToBeVisual:true});
  const w=dom.window;w.structuredClone=structuredClone;w.Response=Response;w.Headers=Headers;w.Request=Request;w.scrollTo=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  const requests=[];let revision=0;const templates=new Map();
@@ -13,7 +13,7 @@ async function app(session=false,fixture={},email='operator@example.invalid'){
  w.fetch=async(url,opts={})=>{requests.push({url:String(url),body:opts.body});let data=null;const path=new URL(url).pathname;
  if(path.endsWith('/inboxy-mail'))data={providers:{gmail:{label:'Gmail',configured:false,callback:'https://callback.invalid',clientIdSecret:'GOOGLE_MAIL_CLIENT_ID',clientSecretSecret:'GOOGLE_MAIL_CLIENT_SECRET'}},connections:[]};
  else if(path.endsWith('/workspaces'))data=[{id:'20000000-0000-4000-8000-000000000001',name:'Test Operations',revision}];
- else if(path.endsWith('/workspace_members'))data={role:'owner'};
+ else if(path.endsWith('/workspace_members'))data={role};
  else if(path.endsWith('/workspace_access'))data=[];
  else if(path.endsWith('/workflow_templates')){if(opts.method==='POST'){const row=JSON.parse(opts.body);templates.set(row.name,row.steps);}data=[...templates].map(([name,steps])=>({name,steps}));}
  else if(path.endsWith('/inboxy_load'))data={...snapshot,revision};
@@ -1089,5 +1089,28 @@ test('removing an assignment profile keeps tasks and clears that person from gro
   assert.deepEqual(snapshot.groups[0].members,[]);
   assert.equal(snapshot.tasks[0].owner,'Unassigned');
   assert.equal(snapshot.tasks[0].title,'Verify tally');
+ }finally{dom.window.close();}
+});
+
+test('workspace members keep group queues without team administration controls',async()=>{
+ const {dom,w,requests}=await app(true,{tasks:[{id:'work',title:'Review booking',team:'Ops',owner:'Unassigned',status:'Up next',priority:'Normal',dependencies:[],notes:[],activity:[]}]},'operator@example.invalid','member');
+ try{
+  const doc=w.document;
+  assert.equal(doc.querySelector('[data-page="groups"]'),null);
+  assert.equal(doc.querySelector('[data-rename-group]'),null);
+  assert.ok(doc.querySelector('[data-team="Ops"]'));
+  doc.querySelector('#account-access').click();
+  assert.equal(doc.querySelector('#access-form'),null);
+  assert.ok(!requests.some(request=>new URL(request.url).pathname.endsWith('/workspace_access')));
+  doc.querySelector('[data-close]').click();
+  doc.querySelector('#quick-actions').click();
+  assert.doesNotMatch(doc.querySelector('#command-results').textContent,/Groups & people/);
+  doc.querySelector('[data-close]').click();
+  const view=doc.querySelector('#extra-task-view');
+  view.value='Focus';
+  view.dispatchEvent(new w.Event('change'));
+  assert.ok(doc.querySelector('.focus-layout'));
+  assert.equal(doc.querySelector('#manage-spaces'),null);
+  assert.equal(doc.querySelector('#focus-new-group'),null);
  }finally{dom.window.close();}
 });
