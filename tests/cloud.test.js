@@ -691,7 +691,7 @@ test('linked email subject sits between the task title and customer and opens th
   assert.equal(doc.querySelector('#detail .task-email-subject').nextElementSibling.classList.contains('customer-picker'),true);
   doc.querySelector('[data-close]').click();
   doc.querySelector('[data-view="List"]').click();
-  const listSubject=doc.querySelector('tbody .task-email-subject');
+  const listSubject=doc.querySelector('.action-row .task-email-subject');
   assert.equal(listSubject.nextElementSibling.textContent,'Coastal');
   listSubject.click();
   assert.equal(doc.querySelector('[data-reader]').dataset.reader,email.id);
