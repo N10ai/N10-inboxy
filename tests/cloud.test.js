@@ -1056,3 +1056,20 @@ test('deleting a parent removes nested subtasks and preserves email and survivin
   assert.deepEqual(snapshot.emails[0].taskIds,['survivor']);
  }finally{dom.window.close();}
 });
+
+test('forgot password requests a recovery link without requiring a password',async()=>{
+ const {dom,w,requests}=await app();
+ try{
+  const doc=w.document;
+  doc.querySelector('#auth-form [name="email"]').value='operator@example.invalid';
+  doc.querySelector('#forgot-password').click();
+  const form=doc.querySelector('#recovery-form');
+  assert.equal(form.elements.email.value,'operator@example.invalid');
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(resolve=>setTimeout(resolve,100));
+  const request=requests.find(item=>new URL(item.url).pathname.endsWith('/auth/v1/recover'));
+  assert.equal(JSON.parse(request.body).email,'operator@example.invalid');
+  assert.equal(new URL(request.url).searchParams.get('redirect_to'),'https://n10ai.github.io/N10-inboxy/?recover=1');
+  assert.match(doc.querySelector('#recovery-status').textContent,/If an account exists/);
+ }finally{dom.window.close();}
+});
